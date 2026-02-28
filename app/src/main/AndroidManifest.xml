@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS"
+        android:maxSdkVersion="33" />
+
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="true" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/onibus7"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Tefamel.Material"
+        android:usesCleartextTraffic="true"
+        tools:targetApi="31">
+        <activity
+            android:name="aaf.com.br.tefamel.adapters.BoletoAdapter"
+            android:exported="false"
+            android:label="@string/title_activity_boleto_adapter"
+            android:theme="@style/Theme.Tefamel.Material" />
+        <activity
+            android:name="aaf.com.br.tefamel.adapters.ContratoAdapter"
+            android:exported="false"
+            android:label="@string/title_activity_contrato_adapter"
+            android:theme="@style/Theme.Tefamel.Material" />
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyDVUuYky7pwFu84Otw41P_4Za9_JzU0tks" />
+
+        <service
+            android:name="aaf.com.br.tefamel.worker.GeofenceService"
+            android:exported="true" />
+
+        <receiver
+            android:name="aaf.com.br.tefamel.worker.GeofenceBroadcastReceiver"
+            android:exported="true" />
+
+        <service
+            android:name="aaf.com.br.tefamel.worker.MyFirebaseMessagingService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name="aaf.com.br.tefamel.activities.MapActivity"
+            android:exported="false"
+            android:label="@string/title_activity_mapa"
+            android:theme="@style/Theme.App.LightMode"  />
+        <activity
+            android:name="aaf.com.br.tefamel.activities.ConfiguracoesActivity"
+            android:exported="false"
+            android:label="@string/title_activity_configuracoes"
+            android:theme="@style/Theme.Tefamel.Material" />
+        <activity
+            android:name="aaf.com.br.tefamel.activities.FinanceiroActivity"
+            android:exported="false"
+            android:label="@string/title_activity_financeiro"
+            android:theme="@style/Theme.Tefamel.Material"
+             />
+        <activity
+            android:name="aaf.com.br.tefamel.activities.DashboardActivity"
+            android:exported="false"
+            android:label="@string/title_activity_dashboard"
+            android:theme="@style/Theme.Tefamel.Material" />
+        <activity
+            android:name="aaf.com.br.tefamel.activities.LoginActivity"
+            android:exported="true"
+            android:label="@string/title_activity_login"
+            android:theme="@style/Theme.Tefamel.Material">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="aaf.com.br.tefamel.MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Tefamel.Material" />
+
+
+        android:requestLegacyExternalStorage="true">
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="aaf.com.br.tefamel.beta.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+
+    </application>
+
+</manifest>

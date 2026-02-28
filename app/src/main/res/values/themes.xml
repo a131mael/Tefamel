@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+ <!--   &lt;!&ndash; Tema da aplicação &ndash;&gt;
+    <style name="Theme.Tefamel" parent="Theme.AppCompat.Light.NoActionBar">
+        &lt;!&ndash; Personalizações do tema &ndash;&gt;
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/teal_200</item>
+        <item name="colorOnSecondary">@color/black</item>
+    </style>-->
+
+    <style name="Theme.Tefamel.Material" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <!-- Personalizações do seu app -->
+        <item name="colorPrimary">@color/orange_candy</item>
+        <item name="colorPrimaryVariant">@color/orange_candy_light</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/gray_light</item>
+        <item name="colorOnSecondary">@color/black</item>
+    </style>
+
+
+</resources>

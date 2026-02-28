@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    app:cardCornerRadius="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView android:id="@+id/txtNomeResponsavel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" android:textColor="#444" />
+            <TextView android:id="@+id/txtTelefoneResponsavel" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnLigar"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:src="@android:drawable/ic_menu_call"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#4CAF50" />
+
+        <ImageButton
+            android:id="@+id/btnWhatsapp"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:layout_marginStart="10dp"
+            android:src="@android:drawable/stat_notify_chat"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#25D366" />
+
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

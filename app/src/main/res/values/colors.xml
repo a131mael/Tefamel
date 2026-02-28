@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="green">#4CAF50</color>
+    <color name="red">#F44336</color>
+    <color name="gray">#808080</color>
+    <color name="gray_light">#F5F5F5</color>
+    <color name="primaryColor">#FF6200EE</color>
+
+    <color name="colorPrimary">#6200EE</color> <!-- Cor primária (roxo) -->
+    <color name="colorPrimaryDark">#3700B3</color> <!-- Cor primária escura -->
+    <color name="colorAccent">#03DAC5</color> <!-- Cor de destaque (ciano) -->
+    <color name="orange_candy_light">#FFB74D</color>
+    <color name="peach_candy">#FFCC80</color>
+    <color name="soft_orange">#FFC107</color>
+    <color name="orange_candy">#FFA726</color> <!-- Laranja candy -->
+
+    <color name="laranjaPadrao">#FF8A00</color>
+    <color name="whatsapp_green">#25D366</color>
+    <color name="blue">#2979FF</color>
+    <color name="primaryTextColor">#212121</color>  <!-- quase preto -->
+    <color name="secondaryTextColor">#757575</color> <!-- cinza escuro -->
+
+
+    <!-- Cor dos ícones e textos do menu inferior -->
+    <color name="bottom_nav_color">#444444</color>
+
+    <color name="bottom_nav_background">#808080</color> <!-- Cor roxa -->
+
+    <!-- Cor do texto ativo no BottomNavigation -->
+    <color name="bottom_nav_active_item">#D3D3D3</color> <!-- Cor branca -->
+
+    <!-- Cor do texto inativo no BottomNavigation -->
+    <color name="bottom_nav_inactive_item">#FFFF00</color> <!-- Cor cinza claro -->
+</resources>

@@ -1,0 +1,4 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/teal_700" /> <!-- Cor de fundo do botão -->
+    <corners android:radius="16dp" /> <!-- Raio de arredondamento dos cantos -->
+</shape>

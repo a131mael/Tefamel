@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Tefamel</string>
+    <string name="title_activity_login">Login Tefamel</string>
+    <string name="title_activity_dashboard">DashboardActivity</string>
+    <string name="title_activity_financeiro">FinanceiroActivity</string>
+    <string name="title_activity_configuracoes">ConfiguracoesActivity</string>
+    <string name="title_activity_mapa">MapaActivity</string>
+
+
+    <string name="title_dashboard">Financeiro</string>
+    <string name="title_home">Localização</string>
+    <string name="title_notifications">Geral</string>
+    <string name="op_o_1">Opção 1</string>
+    <string name="onde_estou">Onde estou ?</string>
+
+
+    <string name="botao_estou_aqui">Botão estou aqui</string>
+    <string name="title_activity_contrato_adapter">ContratoAdapter</string>
+    <string name="title_activity_boleto_adapter">BoletoAdapter</string>
+
+    <string-array name="opcoes_distancia">
+        <item>100 metros</item>
+        <item>200 metros</item>
+        <item>500 metros</item>
+        <item>1 km</item>
+    </string-array>
+
+</resources>

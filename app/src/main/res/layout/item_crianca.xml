@@ -1,0 +1,43 @@
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="6dp"
+    app:cardCornerRadius="8dp"
+    app:cardElevation="3dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/txtNomeCrianca"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nome da Criança"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/black" />
+
+        <TextView
+            android:id="@+id/txtEscolaCrianca"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Escola Municipal Exemplo"
+            android:textSize="14sp"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:id="@+id/txtPeriodoCrianca"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Manhã"
+            android:textSize="12sp"
+            android:padding="4dp"
+            android:background="#E0E0E0"
+            android:layout_marginTop="8dp" />
+
+    </LinearLayout>
+</androidx.cardview.widget.CardView>
