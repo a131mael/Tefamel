@@ -388,7 +388,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         val morningEnd = createCalendar(9, 0)
 
         val noonStart = createCalendar(10, 50)
-        val noonEnd = createCalendar(14, 0)
+        val noonEnd = createCalendar(14, 30)
 
         val afternoonStart = createCalendar(16, 20)
         val afternoonEnd = createCalendar(20, 0)
@@ -412,7 +412,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         val morningStart = createCalendar(6, 0)
         val morningEnd = createCalendar(9, 0)
         val noonStart = createCalendar(10, 50)
-        val noonEnd = createCalendar(15, 0)
+        val noonEnd = createCalendar(14, 30)
         val afternoonStart = createCalendar(16, 20)
         val afternoonEnd = createCalendar(20, 0)
 
@@ -475,7 +475,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
                 val sortedCoordenadas = coordenadasHistorico.sortedBy { it.data }
                 // Atualiza a lista antiga (localizacoes) para compatibilidade, se necessário
                 carro.localizacoes = sortedCoordenadas
-                carro.nomeNoMapa = "Hilton"
+                carro.nomeNoMapa = AppSingleton.nomeVan ?: "Van Escolar"
 
                 val lastLocation = sortedCoordenadas.last()
                 val latLng = LatLng(lastLocation.lat, lastLocation.lon)

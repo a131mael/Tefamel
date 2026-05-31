@@ -102,50 +102,75 @@ class FinanceiroActivity : AppCompatActivity() {
     }
 
     private fun carregarContratos() {
-        val idAlunoStr = AppSingleton.loggedUser?.idCrianca1 ?: return
-        val idAluno = idAlunoStr.toLongOrNull() ?: return
+        val user = AppSingleton.loggedUser ?: return
 
-        service.getContratosAluno(idAluno).enqueue(object : Callback<JsonElement> {
-            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
-                try {
-                    if (!response.isSuccessful || response.body() == null) return
+        // Coleta todos os filhos cadastrados (até 5)
+        val ids = listOfNotNull(
+            user.idCrianca1?.toLongOrNull(),
+            user.idCrianca2?.toLongOrNull(),
+            user.idCrianca3?.toLongOrNull(),
+            user.idCrianca4?.toLongOrNull(),
+            user.idCrianca5?.toLongOrNull()
+        )
+        if (ids.isEmpty()) return
 
-                    val body = response.body()!!
-                    val itemsElement = when {
-                        body.isJsonObject && body.asJsonObject.has("@items") -> body.asJsonObject.get("@items")
-                        body.isJsonArray -> body.asJsonArray
-                        else -> null
-                    }
+        val todosContratos = mutableListOf<ContratoAlunoDTO>()
+        var respostasPendentes = ids.size
+        showLoading(true)
 
-                    val contratos: List<ContratoAlunoDTO> = if (itemsElement != null && itemsElement.isJsonArray) {
-                        val listType = object : TypeToken<List<ContratoAlunoDTO>>() {}.type
-                        gson.fromJson(itemsElement, listType)
-                    } else {
-                        try {
-                            val listType = object : TypeToken<List<ContratoAlunoDTO>>() {}.type
-                            gson.fromJson(body, listType) ?: emptyList()
-                        } catch (e: Exception) {
-                            try {
-                                val single = gson.fromJson(body, ContratoAlunoDTO::class.java)
-                                if (single != null) listOf(single) else emptyList()
-                            } catch (ex: Exception) {
-                                emptyList()
+        ids.forEach { idAluno ->
+            service.getContratosAluno(idAluno).enqueue(object : Callback<JsonElement> {
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                    try {
+                        if (response.isSuccessful && response.body() != null) {
+                            val body = response.body()!!
+                            val itemsElement = when {
+                                body.isJsonObject && body.asJsonObject.has("@items") -> body.asJsonObject.get("@items")
+                                body.isJsonArray -> body.asJsonArray
+                                else -> null
+                            }
+                            val contratos: List<ContratoAlunoDTO> = if (itemsElement != null && itemsElement.isJsonArray) {
+                                val listType = object : TypeToken<List<ContratoAlunoDTO>>() {}.type
+                                gson.fromJson(itemsElement, listType)
+                            } else {
+                                try {
+                                    val listType = object : TypeToken<List<ContratoAlunoDTO>>() {}.type
+                                    gson.fromJson(body, listType) ?: emptyList()
+                                } catch (e: Exception) { emptyList() }
+                            }
+                            synchronized(todosContratos) { todosContratos.addAll(contratos) }
+                        }
+                    } catch (ex: Exception) { ex.printStackTrace() }
+
+                    synchronized(this) {
+                        respostasPendentes--
+                        if (respostasPendentes == 0) {
+                            runOnUiThread {
+                                showLoading(false)
+                                AppSingleton.contratos = todosContratos
+                                if (todosContratos.isEmpty()) {
+                                    Toast.makeText(this@FinanceiroActivity, "Nenhum contrato encontrado.", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    binding.rvContratos.adapter = ContratoAdapter(this@FinanceiroActivity, todosContratos)
+                                }
                             }
                         }
                     }
-
-                    AppSingleton.contratos = contratos
-                    binding.rvContratos.adapter = ContratoAdapter(this@FinanceiroActivity, contratos)
-
-                } catch (ex: Exception) {
-                    ex.printStackTrace()
                 }
-            }
 
-            override fun onFailure(call: Call<JsonElement>, t: Throwable) {
-                t.printStackTrace()
-            }
-        })
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                    synchronized(this) {
+                        respostasPendentes--
+                        if (respostasPendentes == 0) {
+                            runOnUiThread {
+                                showLoading(false)
+                                Toast.makeText(this@FinanceiroActivity, "Erro ao carregar contratos.", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                }
+            })
+        }
     }
 
     // -------------------------------------------------------------------------

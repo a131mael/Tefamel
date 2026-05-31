@@ -18,4 +18,7 @@ public class AppSingleton {
     public static AlunoDTO filho4;
     public static AlunoDTO filho5;
 
+    // Nome do van exibido no mapa — preenchido quando o Carro vier do backend
+    public static String nomeVan;
+
 }

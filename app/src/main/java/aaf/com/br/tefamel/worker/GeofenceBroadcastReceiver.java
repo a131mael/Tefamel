@@ -39,7 +39,7 @@ public class GeofenceBroadcastReceiver extends BroadcastReceiver {
         // Mensagem de acordo com o geofence que foi acionado
         String message = "O veículo está próximo!";
         if (geofenceId.equals("geofence_600m")) {
-            message = "O veículo está a 300 metros de distância.";
+            message = "O veículo está a 600 metros de distância.";
         } else if (geofenceId.equals("geofence_200m")) {
             message = "O veículo está a 200 metros de distância.";
         } else if (geofenceId.equals("geofence_50m")) {

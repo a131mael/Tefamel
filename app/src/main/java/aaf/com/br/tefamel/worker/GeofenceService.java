@@ -23,15 +23,15 @@ public class GeofenceService {
     public static void addGeofences(Context context, double latitude, double longitude) {
         // Criar geofences com diferentes distâncias
         Geofence geofence300m = new Geofence.Builder()
-                .setRequestId("geofence_300m")
-                .setCircularRegion(latitude, longitude, 600) // 600 metros
+                .setRequestId("geofence_600m")
+                .setCircularRegion(latitude, longitude, 600)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
                 .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
                 .build();
 
         Geofence geofence200m = new Geofence.Builder()
                 .setRequestId("geofence_200m")
-                .setCircularRegion(latitude, longitude, 300) // 300 metros
+                .setCircularRegion(latitude, longitude, 200)
                 .setExpirationDuration(Geofence.NEVER_EXPIRE)
                 .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
                 .build();

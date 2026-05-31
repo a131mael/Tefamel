@@ -1,16 +1,43 @@
 package aaf.com.br.tefamel.activities
 
 import aaf.com.br.tefamel.beta.R
+import aaf.com.br.tefamel.network.ContratoService
+import aaf.com.br.tefamel.network.LoginService
+import aaf.com.br.tefamel.network.RetrofitClient
+import aaf.com.br.tefamel.network.Util
 import aaf.com.br.tefamel.utils.AppSingleton
+import aaf.com.br.tefamel.utils.PDFManager
+import aaf.com.br.tefamel.utils.PDFUtils
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.FileProvider
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
+import com.google.gson.JsonElement
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
+import java.io.FileOutputStream
 
 class ConfiguracoesActivity : AppCompatActivity() {
+
+    private val retrofit: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(Util.getEndPoint())
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+    private val loginService: LoginService by lazy { retrofit.create(LoginService::class.java) }
+    private val contratoService: ContratoService by lazy { retrofit.create(ContratoService::class.java) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,16 +154,86 @@ class ConfiguracoesActivity : AppCompatActivity() {
         iconeWhatsapp.setOnClickListener { abrirWhatsapp() }
         textoWhatsapp.setOnClickListener { abrirWhatsapp() }
 
-        // ► Download IR
+        // ► Download IR — usa o primeiro contrato ativo disponível
         btnDownloadIR.setOnClickListener {
-            val url = "https://seudominio.com/ir/ano-passado.pdf"
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            val contratos = AppSingleton.contratos
+            if (contratos.isNullOrEmpty()) {
+                Toast.makeText(this, "Nenhum contrato encontrado para gerar o IR.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val idContrato = contratos[0].idContrato
+            Toast.makeText(this, "Aguarde, gerando declaração IR...", Toast.LENGTH_SHORT).show()
+            contratoService.getPDFDeclaracaoIR(idContrato).enqueue(object : Callback<JsonElement> {
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                    if (response.isSuccessful && response.body()?.isJsonObject == true) {
+                        val items = response.body()!!.asJsonObject.getAsJsonArray("@items") ?: return
+                        try {
+                            val pdfBytes = PDFUtils.converterJsonParaByteArray(items.toString())
+                            val pdfFile = File(externalCacheDir, "declaracao_ir.pdf")
+                            FileOutputStream(pdfFile).use { it.write(pdfBytes) }
+                            val uri = FileProvider.getUriForFile(this@ConfiguracoesActivity, "${packageName}.fileprovider", pdfFile)
+                            val intent = Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(uri, "application/pdf")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(Intent.createChooser(intent, "Abrir Declaração IR"))
+                        } catch (e: Exception) {
+                            Toast.makeText(this@ConfiguracoesActivity, "Erro ao abrir IR: ${e.message}", Toast.LENGTH_LONG).show()
+                        }
+                    } else {
+                        Toast.makeText(this@ConfiguracoesActivity, "Erro ao obter declaração IR.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                    Toast.makeText(this@ConfiguracoesActivity, "Falha de rede ao baixar IR.", Toast.LENGTH_SHORT).show()
+                }
+            })
         }
 
-        // ► Botão Salvar
+        // ► Botão Salvar — envia contatos E distância de alerta para o servidor
         btnSalvar.setOnClickListener {
-            val nomePrincipal = editNome1.text.toString()
-            Toast.makeText(this, "Configurações de $nomePrincipal salvas!", Toast.LENGTH_SHORT).show()
+            val userId = AppSingleton.loggedUser?.id ?: return@setOnClickListener
+            val idAluno = AppSingleton.filho1?.id ?: return@setOnClickListener
+            val btnSalvarView = btnSalvar
+            btnSalvarView.isEnabled = false
+
+            // 1. Salvar distância de alerta
+            val valores = listOf(0, 500, 1000, 2000, 5000, 10000)
+            val distancia = valores.getOrElse(spinnerDistancia.selectedItemPosition) { 0 }
+            val prefBody = JsonObject().apply { addProperty("distanciaAlerta", distancia) }
+            loginService.atualizarPreferencias(userId, prefBody).enqueue(object : Callback<JsonElement> {
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {}
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {}
+            })
+
+            // 2. Salvar contatos
+            val contatosBody = JsonObject().apply {
+                addProperty("contatoNome1", editNome1.text.toString())
+                addProperty("contatoTelefone1", editTelefone1.text.toString())
+                addProperty("contatoEmail1", editEmail.text.toString())
+                addProperty("contatoNome2", editNome2.text.toString())
+                addProperty("contatoTelefone2", editTelefone2.text.toString())
+                addProperty("contatoNome3", editNome3.text.toString())
+                addProperty("contatoTelefone3", editTelefone3.text.toString())
+            }
+            contratoService.atualizarContatos(idAluno, userId, contatosBody).enqueue(object : Callback<JsonElement> {
+                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                    runOnUiThread {
+                        btnSalvarView.isEnabled = true
+                        if (response.isSuccessful) {
+                            Toast.makeText(this@ConfiguracoesActivity, "Configurações salvas!", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(this@ConfiguracoesActivity, "Erro ao salvar. Tente novamente.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                    runOnUiThread {
+                        btnSalvarView.isEnabled = true
+                        Toast.makeText(this@ConfiguracoesActivity, "Sem conexão. Verifique a internet.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            })
         }
     }
 
