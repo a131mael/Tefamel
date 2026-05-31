@@ -12,25 +12,71 @@
         android:orientation="vertical"
         android:padding="14dp">
 
-        <!-- Nome -->
-        <TextView
-            android:id="@+id/txtNomeCrianca"
+        <!-- Linha superior: nome + botões de contacto -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nome da Criança"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:textColor="@color/black" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <!-- Escola -->
-        <TextView
-            android:id="@+id/txtEscolaCrianca"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Escola"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp"
-            android:textColor="#555555" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Nome -->
+                <TextView
+                    android:id="@+id/txtNomeCrianca"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nome da Criança"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/black" />
+
+                <!-- Escola -->
+                <TextView
+                    android:id="@+id/txtEscolaCrianca"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Escola"
+                    android:textSize="14sp"
+                    android:layout_marginTop="4dp"
+                    android:textColor="#555555" />
+
+            </LinearLayout>
+
+            <!-- Botões de contacto rápido (apenas motorista/monitor) -->
+            <LinearLayout
+                android:id="@+id/layoutBotoesContato"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageButton
+                    android:id="@+id/btnLigar"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@android:drawable/sym_action_call"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Ligar"
+                    android:tint="#2196F3"
+                    android:layout_marginEnd="4dp"/>
+
+                <ImageButton
+                    android:id="@+id/btnWhatsApp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_whatsapp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="WhatsApp"
+                    android:tint="#25D366"/>
+
+            </LinearLayout>
+
+        </LinearLayout>
 
         <!-- Período -->
         <TextView
