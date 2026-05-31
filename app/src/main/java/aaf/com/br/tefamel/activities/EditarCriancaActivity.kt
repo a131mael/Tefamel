@@ -108,14 +108,9 @@ class EditarCriancaActivity : AppCompatActivity() {
         // Endereço
         findViewById<EditText>(R.id.editEndereco).setText(aluno!!.enderecoAluno ?: "")
 
-        // Coordenadas
-        val lat = aluno!!.latitudeAluno
-        val lon = aluno!!.longitudeAluno
-        if (lat != 0.0 && lon != 0.0) {
-            findViewById<EditText>(R.id.editLatitude).setText("%.7f".format(lat))
-            findViewById<EditText>(R.id.editLongitude).setText("%.7f".format(lon))
-            findViewById<TextView>(R.id.txtCoordenadas).text = "%.5f, %.5f".format(lat, lon)
-        }
+        // Coordenadas — serão pre-preenchidas depois do EscolarDTO ser recompilado
+        // com os campos latitudeAluno/longitudeAluno (v0.0.5+)
+        // Por agora o utilizador define via botão GPS ou preenchimento manual
     }
 
     private fun configurarBotoes() {
