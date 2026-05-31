@@ -9,9 +9,11 @@ import aaf.com.br.tefamel.utils.PreferencesManager
 import aaf.com.br.tefamel.utils.AlunoLoader
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import org.aaf.escolar.MemberDTO
 import retrofit2.Call
@@ -22,102 +24,107 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var btnLogin: Button
     private lateinit var etCpf: EditText
     private lateinit var etPassword: EditText
+    private lateinit var progressBar: ProgressBar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
+        btnLogin    = findViewById(R.id.btnLogin)
+        etCpf       = findViewById(R.id.etCpf)
+        etPassword  = findViewById(R.id.etPassword)
+        progressBar = findViewById(R.id.progressBarLogin)
+
         val preferencesManager = PreferencesManager(this)
+        val id = preferencesManager.recuperarDados("id")
 
-        val usuario = preferencesManager.recuperarDados("usuario")
-        val senha = preferencesManager.recuperarDados("senha")
-
-        if (usuario != null && senha != null) {
-            val id = preferencesManager.recuperarDados("id") ?: return
-
+        if (id != null) {
+            mostrarLoading(true)
             val service = RetrofitClient.getClient(Util.getEndPoint()).create(LoginService::class.java)
             service.getById(id).enqueue(object : Callback<MemberDTO> {
                 override fun onResponse(call: Call<MemberDTO>, response: Response<MemberDTO>) {
-                    if (response.isSuccessful) {
-                        val member = response.body() ?: return
+                    mostrarLoading(false)
+                    val member = if (response.isSuccessful) response.body() else null
+                    if (member != null) {
                         AppSingleton.loggedUser = member
-
-                        // Motorista (1) ou Monitor (9) vão direto para Lista de Crianças
-                        if (member.tipoMembro == 1 || member.tipoMembro == 9) {
-                            val intent = Intent(this@LoginActivity, ListaCriancasActivity::class.java)
-                            startActivity(intent)
-                            finish()
-                        } else {
-                            // Responsável: carrega filhos e vai para Dashboard
-                            AlunoLoader.carregarAlunos(member) {
-                                val intent = Intent(this@LoginActivity, DashboardActivity::class.java)
-                                startActivity(intent)
-                                finish()
-                            }
-                        }
-
+                        navegarAposLogin(member)
                     } else {
-                        Log.e("LoginActivity", "Erro ao recuperar usuário: ${response.code()}")
+                        // Sessão expirou ou erro — mostra o form de login
+                        preferencesManager.limparDados()
+                    }
+                }
+                override fun onFailure(call: Call<MemberDTO>, t: Throwable) {
+                    mostrarLoading(false)
+                    Toast.makeText(
+                        this@LoginActivity,
+                        "Sem conexão com o servidor. Verifique sua internet.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    preferencesManager.limparDados()
+                }
+            })
+        }
+
+        btnLogin.setOnClickListener {
+            val cpf      = etCpf.text.toString().trim()
+            val password = etPassword.text.toString().trim()
+
+            if (cpf.isEmpty()) { etCpf.error = "CPF obrigatório"; return@setOnClickListener }
+            if (password.isEmpty()) { etPassword.error = "Senha obrigatória"; return@setOnClickListener }
+
+            mostrarLoading(true)
+            btnLogin.isEnabled = false
+
+            val service = RetrofitClient.getClient(Util.getEndPoint()).create(LoginService::class.java)
+            service.login(cpf, password).enqueue(object : Callback<MemberDTO> {
+                override fun onResponse(call: Call<MemberDTO>, response: Response<MemberDTO>) {
+                    mostrarLoading(false)
+                    btnLogin.isEnabled = true
+
+                    if (response.isSuccessful) {
+                        val member = response.body()
+                        if (member != null) {
+                            AppSingleton.loggedUser = member
+                            preferencesManager.salvarDados("usuario", cpf)
+                            preferencesManager.salvarDados("senha", password)
+                            preferencesManager.salvarDados("id", member.id.toString())
+                            navegarAposLogin(member)
+                        } else {
+                            Toast.makeText(this@LoginActivity, "CPF ou senha incorretos.", Toast.LENGTH_LONG).show()
+                        }
+                    } else if (response.code() == 401 || response.code() == 403) {
+                        Toast.makeText(this@LoginActivity, "CPF ou senha incorretos.", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(this@LoginActivity, "Erro no servidor (${response.code()}). Tente novamente.", Toast.LENGTH_LONG).show()
                     }
                 }
 
                 override fun onFailure(call: Call<MemberDTO>, t: Throwable) {
-                    Log.e("LoginActivity", "Falha na chamada de login automático: ${t.message}")
+                    mostrarLoading(false)
+                    btnLogin.isEnabled = true
+                    Toast.makeText(
+                        this@LoginActivity,
+                        "Sem conexão com o servidor. Verifique sua internet.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             })
+        }
+    }
 
+    private fun navegarAposLogin(member: MemberDTO) {
+        if (member.tipoMembro == 1 || member.tipoMembro == 9) {
+            startActivity(Intent(this, ListaCriancasActivity::class.java))
         } else {
-            // Inicializar os elementos do layout
-            btnLogin = findViewById(R.id.btnLogin)
-            etCpf = findViewById(R.id.etCpf)
-            etPassword = findViewById(R.id.etPassword)
-
-            btnLogin.setOnClickListener {
-                val cpf = etCpf.text.toString()
-                val password = etPassword.text.toString()
-
-                if (cpf.isNotEmpty() && password.isNotEmpty()) {
-
-                    val service = RetrofitClient.getClient(Util.getEndPoint()).create(LoginService::class.java)
-                    service.login(cpf, password).enqueue(object : Callback<MemberDTO> {
-                        override fun onResponse(call: Call<MemberDTO>, response: Response<MemberDTO>) {
-                            if (response.isSuccessful) {
-                                val member = response.body() ?: return
-                                AppSingleton.loggedUser = member
-
-                                // Salva dados no PreferencesManager
-                                preferencesManager.salvarDados("usuario", cpf)
-                                preferencesManager.salvarDados("senha", password)
-                                preferencesManager.salvarDados("id", member.id.toString())
-
-                                // Motorista (1) ou Monitor (9) vão direto para Lista de Crianças
-                                if (member.tipoMembro == 1 || member.tipoMembro == 9) {
-                                    val intent = Intent(this@LoginActivity, ListaCriancasActivity::class.java)
-                                    startActivity(intent)
-                                    finish()
-                                } else {
-                                    // Responsável: carrega filhos e vai para Dashboard
-                                    AlunoLoader.carregarAlunos(member) {
-                                        val intent = Intent(this@LoginActivity, DashboardActivity::class.java)
-                                        startActivity(intent)
-                                        finish()
-                                    }
-                                }
-
-                            } else {
-                                Log.e("LoginActivity", "Erro ao fazer login: ${response.code()}")
-                            }
-                        }
-
-                        override fun onFailure(call: Call<MemberDTO>, t: Throwable) {
-                            Log.e("LoginActivity", "Falha na chamada de login: ${t.message}")
-                        }
-                    })
-                } else {
-                    etCpf.error = "CPF é obrigatório"
-                    etPassword.error = "Senha é obrigatória"
-                }
+            AlunoLoader.carregarAlunos(member) {
+                startActivity(Intent(this, DashboardActivity::class.java))
             }
         }
+        finish()
+    }
+
+    private fun mostrarLoading(show: Boolean) {
+        progressBar.visibility = if (show) View.VISIBLE else View.GONE
+        btnLogin.visibility    = if (show) View.GONE    else View.VISIBLE
     }
 }

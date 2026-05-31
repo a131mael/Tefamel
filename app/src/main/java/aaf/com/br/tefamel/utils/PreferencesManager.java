@@ -19,6 +19,10 @@ public class PreferencesManager {
     }
 
     public String recuperarDados(String chave) {
-        return sharedPreferences.getString(chave, null); // Retorna null se a chave não existir
+        return sharedPreferences.getString(chave, null);
+    }
+
+    public void limparDados() {
+        sharedPreferences.edit().clear().apply();
     }
 }

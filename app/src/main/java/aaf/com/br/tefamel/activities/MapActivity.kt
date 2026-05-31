@@ -65,6 +65,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
     // Ponto central de controle do estado do veículo
     private var carro1: Carro? = null
+    private var erroRedeExibido = false  // evita spam de Toast a cada 5s
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
@@ -206,7 +207,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
                     ) {
                         if (response.isSuccessful && response.body() != null) {
                             Log.d("MapActivity", "API OK (onResponse). Tamanho: ${response.body()?.size ?: 0}")
-                            // Passa o carro e os dados
+                            erroRedeExibido = false  // conexão restaurada
                             CoroutineScope(Dispatchers.Main).launch {
                                 updateMarkers(carro, response.body())
                             }
@@ -221,9 +222,12 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
                     override fun onFailure(call: Call<List<Coordenada>?>, t: Throwable) {
                         Log.e("MapActivity", "Falha na chamada (onFailure): " + t.message)
-                        // Passa o carro e lista vazia
                         CoroutineScope(Dispatchers.Main).launch {
                             updateMarkers(carro, emptyList())
+                            if (!erroRedeExibido) {
+                                erroRedeExibido = true
+                                Toast.makeText(this@MapActivity, "Sem conexão com o servidor.", Toast.LENGTH_LONG).show()
+                            }
                         }
                     }
                 })
