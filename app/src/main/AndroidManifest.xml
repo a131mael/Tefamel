@@ -84,6 +84,12 @@
             android:theme="@style/Theme.Tefamel.Material" />
 
         <activity
+            android:name="aaf.com.br.tefamel.activities.EditarCriancaActivity"
+            android:exported="false"
+            android:label="Editar Criança"
+            android:theme="@style/Theme.Tefamel.Material" />
+
+        <activity
             android:name="aaf.com.br.tefamel.activities.LoginActivity"
             android:exported="true"
             android:label="@string/title_activity_login"

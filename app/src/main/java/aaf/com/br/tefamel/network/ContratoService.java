@@ -65,4 +65,20 @@ public interface ContratoService {
             @Query("memberId") Long memberId,
             @Body JsonElement body
     );
+
+    // Editar escola, período e endereço
+    @PUT("EscolarWebService/rest/students/{id}/dados")
+    Call<JsonElement> atualizarDados(
+            @Path("id") Long idAluno,
+            @Query("memberId") Long memberId,
+            @Body JsonElement body
+    );
+
+    // Salvar coordenadas GPS da casa do aluno
+    @PUT("EscolarWebService/rest/students/{id}/coordenadas")
+    Call<JsonElement> atualizarCoordenadas(
+            @Path("id") Long idAluno,
+            @Query("memberId") Long memberId,
+            @Body JsonElement body
+    );
 }

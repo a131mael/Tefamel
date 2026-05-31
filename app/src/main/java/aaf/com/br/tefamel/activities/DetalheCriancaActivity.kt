@@ -4,6 +4,7 @@ import aaf.com.br.tefamel.beta.R
 import aaf.com.br.tefamel.network.AlunoService
 import aaf.com.br.tefamel.network.RetrofitClient
 import aaf.com.br.tefamel.network.Util
+import aaf.com.br.tefamel.utils.AppSingleton
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -46,6 +47,20 @@ class DetalheCriancaActivity : AppCompatActivity() {
             preencherDadosBasicos(aluno)
             carregarIrmaos(aluno)
             processarContatos(aluno)
+
+            // Botão Editar — apenas para motorista (1) e monitor (9)
+            val tipo = AppSingleton.loggedUser?.tipoMembro
+            val btnEditar = findViewById<View>(R.id.btnEditarCrianca)
+            if (tipo == 1 || tipo == 9) {
+                btnEditar?.visibility = View.VISIBLE
+                btnEditar?.setOnClickListener {
+                    val intent = Intent(this, EditarCriancaActivity::class.java)
+                    intent.putExtra("ALUNO_SELECIONADO", aluno)
+                    startActivityForResult(intent, 300)
+                }
+            } else {
+                btnEditar?.visibility = View.GONE
+            }
         } else {
             Toast.makeText(this, "Erro ao carregar dados do aluno", Toast.LENGTH_SHORT).show()
             finish()

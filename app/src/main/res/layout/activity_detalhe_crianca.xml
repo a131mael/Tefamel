@@ -153,5 +153,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
 
+        <!-- Botão Editar — visível apenas para motorista/monitor -->
+        <Button
+            android:id="@+id/btnEditarCrianca"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="✏️ Editar Dados da Criança"
+            android:layout_marginTop="24dp"
+            android:backgroundTint="#FFB657"
+            android:textColor="@android:color/white"
+            android:visibility="gone"
+            style="@style/Widget.MaterialComponents.Button"/>
+
     </LinearLayout>
 </ScrollView>
