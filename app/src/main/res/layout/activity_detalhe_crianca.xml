@@ -153,7 +153,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
 
-        <!-- Botão Editar — visível apenas para motorista/monitor -->
+        <!-- Botões de gestão — visíveis apenas para motorista/monitor -->
         <Button
             android:id="@+id/btnEditarCrianca"
             android:layout_width="match_parent"
@@ -161,6 +161,17 @@
             android:text="✏️ Editar Dados da Criança"
             android:layout_marginTop="24dp"
             android:backgroundTint="#FFB657"
+            android:textColor="@android:color/white"
+            android:visibility="gone"
+            style="@style/Widget.MaterialComponents.Button"/>
+
+        <Button
+            android:id="@+id/btnConfigurarTrocas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🔄 Configurar Trocas"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#5C6BC0"
             android:textColor="@android:color/white"
             android:visibility="gone"
             style="@style/Widget.MaterialComponents.Button"/>

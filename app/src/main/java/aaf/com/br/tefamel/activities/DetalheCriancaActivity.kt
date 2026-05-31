@@ -48,18 +48,26 @@ class DetalheCriancaActivity : AppCompatActivity() {
             carregarIrmaos(aluno)
             processarContatos(aluno)
 
-            // Botão Editar — apenas para motorista (1) e monitor (9)
+            // Botões de gestão — apenas para motorista (1) e monitor (9)
             val tipo = AppSingleton.loggedUser?.tipoMembro
-            val btnEditar = findViewById<View>(R.id.btnEditarCrianca)
+            val btnEditar  = findViewById<View>(R.id.btnEditarCrianca)
+            val btnTrocas  = findViewById<View>(R.id.btnConfigurarTrocas)
             if (tipo == 1 || tipo == 9) {
                 btnEditar?.visibility = View.VISIBLE
                 btnEditar?.setOnClickListener {
-                    val intent = Intent(this, EditarCriancaActivity::class.java)
-                    intent.putExtra("ALUNO_SELECIONADO", aluno)
-                    startActivityForResult(intent, 300)
+                    startActivityForResult(
+                        Intent(this, EditarCriancaActivity::class.java)
+                            .putExtra("ALUNO_SELECIONADO", aluno), 300)
+                }
+                btnTrocas?.visibility = View.VISIBLE
+                btnTrocas?.setOnClickListener {
+                    startActivityForResult(
+                        Intent(this, ConfigurarTrocasActivity::class.java)
+                            .putExtra("ALUNO_SELECIONADO", aluno), 301)
                 }
             } else {
                 btnEditar?.visibility = View.GONE
+                btnTrocas?.visibility = View.GONE
             }
         } else {
             Toast.makeText(this, "Erro ao carregar dados do aluno", Toast.LENGTH_SHORT).show()

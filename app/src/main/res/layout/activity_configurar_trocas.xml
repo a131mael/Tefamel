@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F5F5">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbarTrocas"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="#FFEDE6E6"
+            app:titleTextColor="@color/black"/>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Loading -->
+            <ProgressBar
+                android:id="@+id/progressTrocas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:visibility="visible"/>
+
+            <!-- Conteúdo (oculto enquanto carrega os carros) -->
+            <LinearLayout
+                android:id="@+id/layoutConteudo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- ── IDA (vai para a escola) ── -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🏠 → 🏫  IDA (vai para a escola)"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:textColor="#1565C0"
+                    android:layout_marginBottom="12dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Carro que pega em casa" android:textSize="13sp"
+                    android:textColor="#555" android:layout_marginBottom="2dp"/>
+                <Spinner android:id="@+id/spinnerCarroIda"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"
+                    android:layout_marginBottom="12dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="1ª Troca (opcional)" android:textSize="13sp"
+                    android:textColor="#555" android:layout_marginBottom="2dp"/>
+                <Spinner android:id="@+id/spinnerCarroIdaTroca1"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"
+                    android:layout_marginBottom="12dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="2ª Troca (opcional)" android:textSize="13sp"
+                    android:textColor="#555" android:layout_marginBottom="2dp"/>
+                <Spinner android:id="@+id/spinnerCarroIdaTroca2"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"
+                    android:layout_marginBottom="12dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="3ª Troca (opcional)" android:textSize="13sp"
+                    android:textColor="#555" android:layout_marginBottom="2dp"/>
+                <Spinner android:id="@+id/spinnerCarroIdaTroca3"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"
+                    android:layout_marginBottom="24dp"/>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:background="#DDDDDD" android:layout_marginBottom="20dp"/>
+
+                <!-- ── VOLTA (vem da escola) ── -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🏫 → 🏠  VOLTA (vem da escola)"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:textColor="#2E7D32"
+                    android:layout_marginBottom="12dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Carro que pega na escola" android:textSize="13sp"
+                    android:textColor="#555" android:layout_marginBottom="2dp"/>
+                <Spinner android:id="@+id/spinnerCarroVolta"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"
+                    android:layout_marginBottom="12dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="1ª Troca (opcional)" android:textSize="13sp"
+                    android:textColor="#555" android:layout_marginBottom="2dp"/>
+                <Spinner android:id="@+id/spinnerCarroVoltaTroca1"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"
+                    android:layout_marginBottom="12dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="2ª Troca (opcional)" android:textSize="13sp"
+                    android:textColor="#555" android:layout_marginBottom="2dp"/>
+                <Spinner android:id="@+id/spinnerCarroVoltaTroca2"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"
+                    android:layout_marginBottom="12dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="3ª Troca (opcional)" android:textSize="13sp"
+                    android:textColor="#555" android:layout_marginBottom="2dp"/>
+                <Spinner android:id="@+id/spinnerCarroVoltaTroca3"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"
+                    android:layout_marginBottom="28dp"/>
+
+                <Button
+                    android:id="@+id/btnSalvarTrocas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="SALVAR TROCAS"
+                    android:backgroundTint="#FFB657"
+                    android:textColor="@android:color/white"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    style="@style/Widget.MaterialComponents.Button"/>
+
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

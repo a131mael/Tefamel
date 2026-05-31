@@ -81,4 +81,16 @@ public interface ContratoService {
             @Query("memberId") Long memberId,
             @Body JsonElement body
     );
+
+    // Configurar trocas (carros IDA/VOLTA e até 3 trocas por sentido)
+    @PUT("EscolarWebService/rest/students/{id}/trocas")
+    Call<JsonElement> atualizarTrocas(
+            @Path("id") Long idAluno,
+            @Query("memberId") Long memberId,
+            @Body JsonElement body
+    );
+
+    // Listar todos os carros disponíveis
+    @GET("EscolarWebService/rest/carros")
+    Call<JsonElement> listarCarros();
 }

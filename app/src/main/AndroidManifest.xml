@@ -90,6 +90,12 @@
             android:theme="@style/Theme.Tefamel.Material" />
 
         <activity
+            android:name="aaf.com.br.tefamel.activities.ConfigurarTrocasActivity"
+            android:exported="false"
+            android:label="Configurar Trocas"
+            android:theme="@style/Theme.Tefamel.Material" />
+
+        <activity
             android:name="aaf.com.br.tefamel.activities.LoginActivity"
             android:exported="true"
             android:label="@string/title_activity_login"
