@@ -42,12 +42,18 @@ class LoginActivity : AppCompatActivity() {
                         val member = response.body() ?: return
                         AppSingleton.loggedUser = member
 
-                        // Carrega os alunos associados
-                        AlunoLoader.carregarAlunos(member) {
-                            // Após todos os filhos serem carregados, abre o Dashboard
-                            val intent = Intent(this@LoginActivity, DashboardActivity::class.java)
+                        // Motorista (1) ou Monitor (9) vão direto para Lista de Crianças
+                        if (member.tipoMembro == 1 || member.tipoMembro == 9) {
+                            val intent = Intent(this@LoginActivity, ListaCriancasActivity::class.java)
                             startActivity(intent)
                             finish()
+                        } else {
+                            // Responsável: carrega filhos e vai para Dashboard
+                            AlunoLoader.carregarAlunos(member) {
+                                val intent = Intent(this@LoginActivity, DashboardActivity::class.java)
+                                startActivity(intent)
+                                finish()
+                            }
                         }
 
                     } else {
@@ -84,11 +90,18 @@ class LoginActivity : AppCompatActivity() {
                                 preferencesManager.salvarDados("senha", password)
                                 preferencesManager.salvarDados("id", member.id.toString())
 
-                                // Carrega os alunos associados
-                                AlunoLoader.carregarAlunos(member) {
-                                    val intent = Intent(this@LoginActivity, DashboardActivity::class.java)
+                                // Motorista (1) ou Monitor (9) vão direto para Lista de Crianças
+                                if (member.tipoMembro == 1 || member.tipoMembro == 9) {
+                                    val intent = Intent(this@LoginActivity, ListaCriancasActivity::class.java)
                                     startActivity(intent)
                                     finish()
+                                } else {
+                                    // Responsável: carrega filhos e vai para Dashboard
+                                    AlunoLoader.carregarAlunos(member) {
+                                        val intent = Intent(this@LoginActivity, DashboardActivity::class.java)
+                                        startActivity(intent)
+                                        finish()
+                                    }
                                 }
 
                             } else {

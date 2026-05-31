@@ -11,20 +11,15 @@ import androidx.recyclerview.widget.RecyclerView
 import org.aaf.escolar.AlunoDTO
 import java.util.Locale
 
-class CriancaAdapter(// Lista que vem da API
-    private val listaOriginal: List<AlunoDTO>, private val listener: OnCriancaClickListener
-) :
-    RecyclerView.Adapter<CriancaAdapter.CriancaViewHolder>(), Filterable {
-    private val listaFiltrada // Lista que muda conforme a busca
-            : MutableList<AlunoDTO>
+class CriancaAdapter(
+    private val listaOriginal: List<AlunoDTO>,
+    private val listener: OnCriancaClickListener
+) : RecyclerView.Adapter<CriancaAdapter.CriancaViewHolder>(), Filterable {
 
-    // Interface para detectar o clique na criança e abrir os detalhes
+    private val listaFiltrada: MutableList<AlunoDTO> = ArrayList(listaOriginal)
+
     interface OnCriancaClickListener {
         fun onCriancaClick(aluno: AlunoDTO?)
-    }
-
-    init {
-        listaFiltrada = ArrayList(listaOriginal)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CriancaViewHolder {
@@ -34,69 +29,44 @@ class CriancaAdapter(// Lista que vem da API
 
     override fun onBindViewHolder(holder: CriancaViewHolder, position: Int) {
         val aluno = listaFiltrada[position]
-        holder.tvNome.text = aluno.nomeAluno
-        // Aqui pegamos o nome da escola do Enum
-        holder.tvEscola.text =
-            if (aluno.escola != null) aluno.escola.toString() else "Escola não informada"
-        holder.tvPeriodo.text = aluno.periodo
-        holder.itemView.setOnClickListener { v: View? ->
-            listener.onCriancaClick(
-                aluno
-            )
-        }
+        holder.tvNome.text    = aluno.nomeAluno ?: ""
+        holder.tvEscola.text  = aluno.escola?.toString() ?: "Escola não informada"
+        holder.tvPeriodo.text = aluno.periodo ?: ""
+        holder.itemView.setOnClickListener { listener.onCriancaClick(aluno) }
     }
 
-    override fun getItemCount(): Int {
-        return listaFiltrada.size
-    }
+    override fun getItemCount(): Int = listaFiltrada.size
 
-    // --- LÓGICA DE FILTRO (Busca Nome, Escola e Período) ---
     override fun getFilter(): Filter {
         return object : Filter() {
             override fun performFiltering(constraint: CharSequence): FilterResults {
-                val query = constraint.toString().lowercase(Locale.getDefault()).trim { it <= ' ' }
-                val filteredList: MutableList<AlunoDTO> = ArrayList()
-                if (query.isEmpty()) {
-                    filteredList.addAll(listaOriginal)
+                val query = constraint.toString().lowercase(Locale.getDefault()).trim()
+                val resultado: MutableList<AlunoDTO> = if (query.isEmpty()) {
+                    ArrayList(listaOriginal)
                 } else {
-                    for (aluno in listaOriginal) {
-                        // Verifica se o texto digitado está no nome, na escola ou no período
-                        val matchesNome =
-                            aluno.nomeAluno.lowercase(Locale.getDefault()).contains(query)
-                        val matchesEscola =
-                            aluno.escola != null && aluno.escola.toString().lowercase(
-                                Locale.getDefault()
-                            ).contains(query)
-                        val matchesPeriodo = aluno.periodo != null && aluno.periodo.lowercase(
-                            Locale.getDefault()
-                        ).contains(query)
-                        if (matchesNome || matchesEscola || matchesPeriodo) {
-                            filteredList.add(aluno)
-                        }
-                    }
+                    listaOriginal.filter { aluno ->
+                        aluno.nomeAluno?.lowercase(Locale.getDefault())?.contains(query) == true ||
+                        aluno.escola?.toString()?.lowercase(Locale.getDefault())?.contains(query) == true ||
+                        aluno.periodo?.lowercase(Locale.getDefault())?.contains(query) == true ||
+                        aluno.serie?.lowercase(Locale.getDefault())?.contains(query) == true ||
+                        aluno.enderecoAluno?.lowercase(Locale.getDefault())?.contains(query) == true
+                    }.toMutableList()
                 }
-                val results = FilterResults()
-                results.values = filteredList
-                return results
+                return FilterResults().also { it.values = resultado }
             }
 
             override fun publishResults(constraint: CharSequence, results: FilterResults) {
                 listaFiltrada.clear()
-                listaFiltrada.addAll((results.values as List<AlunoDTO>))
+                @Suppress("UNCHECKED_CAST")
+                listaFiltrada.addAll(results.values as List<AlunoDTO>)
                 notifyDataSetChanged()
             }
         }
     }
 
     class CriancaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        var tvNome: TextView
-        var tvEscola: TextView
-        var tvPeriodo: TextView
-
-        init {
-            tvNome = itemView.findViewById(R.id.txtNomeCrianca)
-            tvEscola = itemView.findViewById(R.id.txtEscolaCrianca)
-            tvPeriodo = itemView.findViewById(R.id.txtPeriodoCrianca)
-        }
+        val tvNome: TextView    = itemView.findViewById(R.id.txtNomeCrianca)
+        val tvEscola: TextView  = itemView.findViewById(R.id.txtEscolaCrianca)
+        val tvPeriodo: TextView = itemView.findViewById(R.id.txtPeriodoCrianca)
     }
 }

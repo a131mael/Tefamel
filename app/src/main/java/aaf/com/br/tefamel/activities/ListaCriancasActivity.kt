@@ -15,7 +15,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.gson.Gson
+import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import org.aaf.escolar.AlunoDTO
 import retrofit2.Call
@@ -36,9 +38,9 @@ class ListaCriancasActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_lista_criancas)
 
-        rvCriancas = findViewById(R.id.rvCriancas)
-        searchView = findViewById(R.id.searchViewCriancas)
-        progressBar = findViewById(R.id.progressBarCriancas)
+        rvCriancas   = findViewById(R.id.rvCriancas)
+        searchView   = findViewById(R.id.searchViewCriancas)
+        progressBar  = findViewById(R.id.progressBarCriancas)
 
         rvCriancas.layoutManager = LinearLayoutManager(this)
 
@@ -55,96 +57,107 @@ class ListaCriancasActivity : AppCompatActivity() {
         rvCriancas.adapter = adapter
 
         setupSearch()
-        carregarDadosDaApi()
+        carregarTodosOsAlunos()
     }
 
     private fun setupSearch() {
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean = false
-
             override fun onQueryTextChange(newText: String?): Boolean {
-                if (::adapter.isInitialized) {
-                    adapter.filter.filter(newText)
-                }
+                if (::adapter.isInitialized) adapter.filter.filter(newText)
                 return true
             }
         })
     }
 
-    private fun carregarDadosDaApi() {
-        val usuario = AppSingleton.loggedUser
-        if (usuario == null) {
-            Toast.makeText(this, "Usuário não carregado.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val ids = listOf(
-            usuario.idCrianca1,
-            usuario.idCrianca2,
-            usuario.idCrianca3,
-            usuario.idCrianca4,
-            usuario.idCrianca5
-        )
-            .filterNotNull()
-            .mapNotNull { it.toLongOrNull() }
-            .distinct()
-
-        if (ids.isEmpty()) {
-            Toast.makeText(this, "Nenhuma criança vinculada para listar.", Toast.LENGTH_SHORT).show()
+    /**
+     * CORRECÇÃO: passa o memberId do utilizador logado como query param.
+     * O backend filtra por papel (motorista → carro, pai → filhos).
+     * Antes: GET /students sem parâmetro → 404 ou lista vazia.
+     * Agora: GET /students?memberId=X → lista filtrada correctamente.
+     */
+    private fun carregarTodosOsAlunos() {
+        val memberId = AppSingleton.loggedUser?.id ?: run {
+            Toast.makeText(this, "Utilizador não autenticado.", Toast.LENGTH_SHORT).show()
             return
         }
 
         showLoading(true)
 
-        val alunoService = RetrofitClient.getClient(Util.getEndPoint()).create(AlunoService::class.java)
-        var pendentes = ids.size
-        var carregadas = 0
+        val alunoService = RetrofitClient.getClient(Util.getEndPoint())
+            .create(AlunoService::class.java)
 
-        ids.forEach { idAluno ->
-            alunoService.getAlunoById(idAluno).enqueue(object : Callback<JsonElement> {
-                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
-                    if (response.isSuccessful && response.body() != null) {
-                        try {
-                            val aluno = gson.fromJson(response.body(), AlunoDTO::class.java)
-                            if (aluno != null) {
-                                listaDeAlunos.add(aluno)
-                                carregadas++
-                            }
-                        } catch (_: Exception) {
-                            // Ignora item inválido e continua carregamento.
-                        }
+        // CORRECÇÃO: getTodosAlunos agora recebe memberId
+        alunoService.getTodosAlunos(memberId).enqueue(object : Callback<JsonElement> {
+            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                showLoading(false)
+
+                if (!response.isSuccessful || response.body() == null) {
+                    Toast.makeText(
+                        this@ListaCriancasActivity,
+                        "Erro ao carregar alunos: ${response.code()}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return
+                }
+
+                try {
+                    val body = response.body()!!
+
+                    // Suporta resposta em array directo ou dentro de @items
+                    val array: JsonArray? = when {
+                        body.isJsonArray -> body.asJsonArray
+                        body.isJsonObject && body.asJsonObject.has("@items") ->
+                            body.asJsonObject.getAsJsonArray("@items")
+                        body.isJsonObject && body.asJsonObject.has("items") ->
+                            body.asJsonObject.getAsJsonArray("items")
+                        else -> null
                     }
 
-                    finalizarRequisicao(--pendentes, carregadas)
+                    if (array != null) {
+                        for (element in array) {
+                            try {
+                                val aluno = gson.fromJson(element, AlunoDTO::class.java)
+                                if (aluno?.nomeAluno != null) listaDeAlunos.add(aluno)
+                            } catch (_: Exception) { }
+                        }
+                    } else {
+                        // Resposta é um único aluno
+                        val aluno = gson.fromJson(body, AlunoDTO::class.java)
+                        if (aluno?.nomeAluno != null) listaDeAlunos.add(aluno)
+                    }
+
+                    listaDeAlunos.sortBy { it.nomeAluno?.lowercase().orEmpty() }
+                    adapter.notifyDataSetChanged()
+
+                    if (listaDeAlunos.isEmpty()) {
+                        Toast.makeText(
+                            this@ListaCriancasActivity,
+                            "Nenhum aluno encontrado.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this@ListaCriancasActivity,
+                        "Erro ao processar dados: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    e.printStackTrace()
                 }
+            }
 
-                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
-                    finalizarRequisicao(--pendentes, carregadas)
-                }
-            })
-        }
-    }
-
-    private fun finalizarRequisicao(pendentes: Int, carregadas: Int) {
-        if (pendentes == 0) {
-            listaDeAlunos.sortBy { it.nomeAluno?.lowercase().orEmpty() }
-            adapter.notifyDataSetChanged()
-            showLoading(false)
-
-            when {
-                carregadas == 0 -> Toast.makeText(
-                    this,
-                    "Não foi possível carregar as crianças do servidor.",
+            override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                showLoading(false)
+                Toast.makeText(
+                    this@ListaCriancasActivity,
+                    "Falha de conexão: ${t.message}",
                     Toast.LENGTH_LONG
                 ).show()
-
-                else -> Toast.makeText(
-                    this,
-                    "$carregadas criança(s) carregada(s).",
-                    Toast.LENGTH_SHORT
-                ).show()
+                t.printStackTrace()
             }
-        }
+        })
     }
 
     private fun showLoading(isLoading: Boolean) {

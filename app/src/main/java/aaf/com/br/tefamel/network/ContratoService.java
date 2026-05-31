@@ -8,6 +8,9 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.http.GET;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
+import retrofit2.http.Body;
+import retrofit2.http.PUT;
 
 public interface ContratoService {
 
@@ -40,4 +43,26 @@ public interface ContratoService {
     @GET("EscolarWebService/rest/students/declaracaoIR/{idContrato}")
     Call<JsonElement> getContratoPDF( // <-- CORRIGIDO para JsonElement
                                           @Path("idContrato") Long idContrato );
+
+    // NOVO: dados Pix de um boleto (Feature pagamento)
+    @GET("EscolarWebService/rest/students/boleto/{idBoleto}/pix")
+    Call<JsonElement> getPixInfo(
+            @Path("idBoleto") Long idBoleto
+    );
+
+    // NOVO: editar contatos de emergência (motorista/monitor)
+    @PUT("EscolarWebService/rest/students/{id}/contatos")
+    Call<JsonElement> atualizarContatos(
+            @Path("id") Long idAluno,
+            @Query("memberId") Long memberId,
+            @Body JsonElement body
+    );
+
+    // NOVO: trocar carro IDA/VOLTA (motorista/monitor)
+    @PUT("EscolarWebService/rest/students/{id}/carro")
+    Call<JsonElement> atualizarCarro(
+            @Path("id") Long idAluno,
+            @Query("memberId") Long memberId,
+            @Body JsonElement body
+    );
 }

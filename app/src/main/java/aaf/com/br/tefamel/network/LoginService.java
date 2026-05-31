@@ -2,14 +2,15 @@ package aaf.com.br.tefamel.network;
 
 import org.aaf.escolar.MemberDTO;
 
-import java.util.List;
 
-import aaf.com.br.tefamel.models.Coordenada;
+import com.google.gson.JsonElement;
+import org.aaf.escolar.MemberDTO;
+
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 
 public interface LoginService {
@@ -27,5 +28,19 @@ public interface LoginService {
     Call<MemberDTO> getById(
             @Path("id") String login
 
+    );
+
+    // NOVO: actualizar preferências do pai (distância alerta, notif email, etc.)
+    @PUT("EscolarWebService/rest/members/{id}/preferencias")
+    Call<JsonElement> atualizarPreferencias(
+            @Path("id") Long id,
+            @Body JsonElement body
+    );
+
+    // NOVO: actualizar token FCM + localização
+    @PUT("EscolarWebService/rest/members/{id}/token")
+    Call<JsonElement> atualizarToken(
+            @Path("id") Long id,
+            @Body JsonElement body
     );
 }

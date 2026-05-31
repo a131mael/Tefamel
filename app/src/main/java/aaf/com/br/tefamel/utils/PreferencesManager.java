@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 public class PreferencesManager {
 
-    private static final String PREF_NAME = "AppPreferences";
+    private static final String PREF_NAME = "AppPreferences3";
     private SharedPreferences sharedPreferences;
 
     public PreferencesManager(Context context) {

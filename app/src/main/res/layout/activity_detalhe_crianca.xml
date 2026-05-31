@@ -11,12 +11,107 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Card: Dados do aluno -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardCornerRadius="8dp"
             app:cardElevation="4dp"
-            android:layout_marginBottom="20dp">
+            android:layout_marginBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Nome -->
+                <TextView
+                    android:id="@+id/tvNomeDetalhe"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/black"
+                    android:text="Nome do Aluno" />
+
+                <!-- Escola -->
+                <TextView
+                    android:id="@+id/tvEscolaDetalhe"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="15sp"
+                    android:layout_marginTop="6dp"
+                    android:text="Escola" />
+
+                <!-- Badges: Período + Turma -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp">
+
+                    <TextView
+                        android:id="@+id/tvPeriodoDetalhe"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="#E3F2FD"
+                        android:padding="6dp"
+                        android:textColor="#1565C0"
+                        android:textSize="13sp"
+                        android:text="Período" />
+
+                    <TextView
+                        android:id="@+id/tvSerieDetalhe"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="#E8F5E9"
+                        android:padding="6dp"
+                        android:textColor="#2E7D32"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        android:text="Turma" />
+
+                </LinearLayout>
+
+                <!-- Endereço -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E0E0E0"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="10dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Endereço"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:textColor="#757575" />
+
+                <TextView
+                    android:id="@+id/tvEnderecoDetalhe"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="14sp"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="---" />
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Card: Irmãos (visível apenas se existirem) -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/sectionIrmaos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="4dp"
+            android:layout_marginBottom="12dp"
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -25,41 +120,32 @@
                 android:padding="16dp">
 
                 <TextView
-                    android:id="@+id/tvNomeDetalhe"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textSize="24sp"
+                    android:text="Irmãos"
                     android:textStyle="bold"
+                    android:textSize="15sp"
                     android:textColor="@color/black"
-                    android:text="Nome do Aluno" />
+                    android:layout_marginBottom="6dp" />
 
-                <TextView
-                    android:id="@+id/tvInfoEscola"
+                <LinearLayout
+                    android:id="@+id/containerIrmaos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textSize="16sp"
-                    android:layout_marginTop="8dp"
-                    android:text="Escola - Série" />
+                    android:orientation="vertical" />
 
-                <TextView
-                    android:id="@+id/tvPeriodoDetalhe"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="#E3F2FD"
-                    android:padding="6dp"
-                    android:textColor="#1976D2"
-                    android:text="Período" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- Título: Contatos -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Canais de Contato"
             android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_marginBottom="10dp" />
+            android:textSize="15sp"
+            android:textColor="@color/black"
+            android:layout_marginBottom="8dp" />
 
         <LinearLayout
             android:id="@+id/containerContatos"
