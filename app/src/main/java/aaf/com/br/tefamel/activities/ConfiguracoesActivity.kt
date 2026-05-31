@@ -6,18 +6,20 @@ import aaf.com.br.tefamel.network.LoginService
 import aaf.com.br.tefamel.network.RetrofitClient
 import aaf.com.br.tefamel.network.Util
 import aaf.com.br.tefamel.utils.AppSingleton
-import aaf.com.br.tefamel.utils.PDFManager
 import aaf.com.br.tefamel.utils.PDFUtils
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.app.ActivityCompat
 import androidx.core.content.FileProvider
+import com.google.android.gms.location.LocationServices
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.JsonElement
 import retrofit2.Call
@@ -47,6 +49,63 @@ class ConfiguracoesActivity : AppCompatActivity() {
         val toolbar: Toolbar = findViewById(R.id.toolbarConfiguracoes)
         setSupportActionBar(toolbar)
         supportActionBar?.title = "Geral"
+
+        // ► Meus Dados
+        val editMeuTelefone     = findViewById<EditText>(R.id.editMeuTelefone)
+        val txtMinhaLocalizacao = findViewById<TextView>(R.id.txtMinhaLocalizacao)
+        val btnDefinirLoc       = findViewById<Button>(R.id.btnDefinirLocalizacao)
+
+        // Preenche o telefone do utilizador logado
+        val meuTelefone = AppSingleton.loggedUser?.telefone
+        if (!meuTelefone.isNullOrBlank()) editMeuTelefone.setText(meuTelefone)
+
+        // Mostra coordenadas já salvas
+        val lat = AppSingleton.loggedUser?.latitude ?: 0.0
+        val lon = AppSingleton.loggedUser?.longitude ?: 0.0
+        if (lat != 0.0 && lon != 0.0) {
+            txtMinhaLocalizacao.text = "Casa: %.5f, %.5f".format(lat, lon)
+        }
+
+        // Captura GPS atual como localização da casa
+        btnDefinirLoc.setOnClickListener {
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 200)
+                return@setOnClickListener
+            }
+            btnDefinirLoc.isEnabled = false
+            btnDefinirLoc.text = "Obtendo..."
+            LocationServices.getFusedLocationProviderClient(this)
+                .lastLocation.addOnSuccessListener { location ->
+                    btnDefinirLoc.isEnabled = true
+                    btnDefinirLoc.text = "📍 Definir"
+                    if (location != null) {
+                        val userId = AppSingleton.loggedUser?.id ?: return@addOnSuccessListener
+                        val body = JsonObject().apply {
+                            addProperty("latitude", location.latitude)
+                            addProperty("longitude", location.longitude)
+                        }
+                        loginService.atualizarDados(userId, body).enqueue(object : Callback<JsonElement> {
+                            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                                if (response.isSuccessful) {
+                                    txtMinhaLocalizacao.text = "Casa: %.5f, %.5f".format(location.latitude, location.longitude)
+                                    AppSingleton.loggedUser?.latitude = location.latitude
+                                    AppSingleton.loggedUser?.longitude = location.longitude
+                                    Toast.makeText(this@ConfiguracoesActivity, "Localização da casa salva!", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(this@ConfiguracoesActivity, "Erro ao salvar localização.", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                            override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                                Toast.makeText(this@ConfiguracoesActivity, "Sem conexão.", Toast.LENGTH_SHORT).show()
+                            }
+                        })
+                    } else {
+                        Toast.makeText(this, "GPS não disponível. Active a localização.", Toast.LENGTH_LONG).show()
+                    }
+                }
+        }
 
         // ► Campos da tela
         val editNome1 = findViewById<EditText>(R.id.editNome1)
@@ -205,6 +264,18 @@ class ConfiguracoesActivity : AppCompatActivity() {
                 override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {}
                 override fun onFailure(call: Call<JsonElement>, t: Throwable) {}
             })
+
+            // 1b. Salvar telefone próprio
+            val telefone = editMeuTelefone.text.toString().trim()
+            if (telefone.isNotEmpty()) {
+                val dadosBody = JsonObject().apply { addProperty("telefone", telefone) }
+                loginService.atualizarDados(userId, dadosBody).enqueue(object : Callback<JsonElement> {
+                    override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                        if (response.isSuccessful) AppSingleton.loggedUser?.telefone = telefone
+                    }
+                    override fun onFailure(call: Call<JsonElement>, t: Throwable) {}
+                })
+            }
 
             // 2. Salvar contatos
             val contatosBody = JsonObject().apply {

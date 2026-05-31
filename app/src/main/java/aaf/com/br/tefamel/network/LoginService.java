@@ -43,4 +43,11 @@ public interface LoginService {
             @Path("id") Long id,
             @Body JsonElement body
     );
+
+    // Editar dados pessoais (telefone + localização da casa)
+    @PUT("EscolarWebService/rest/members/{id}/dados")
+    Call<JsonElement> atualizarDados(
+            @Path("id") Long id,
+            @Body JsonElement body
+    );
 }
