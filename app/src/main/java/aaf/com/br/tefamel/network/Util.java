@@ -5,7 +5,7 @@ public class Util {
     private static String endPoint = "http://tefamel.ddns.net:1717/";
     private static String  endPointLocal = "http://192.168.15.19:1717/";
 
-    private final static boolean usoLocal = false;
+    private final static boolean usoLocal = true;
 
     public static String getEndPoint(){
         if(usoLocal){
