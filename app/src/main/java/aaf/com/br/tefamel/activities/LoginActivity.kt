@@ -37,6 +37,7 @@ class LoginActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBarLogin)
 
         val preferencesManager = PreferencesManager(this)
+        preferencesManager.limparDados() // TEMPORARIO: desactivar auto-login para testes
         val id = preferencesManager.recuperarDados("id")
 
         if (id != null) {

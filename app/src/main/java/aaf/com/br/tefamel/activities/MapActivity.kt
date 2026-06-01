@@ -51,7 +51,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.security.AccessControlContext
 
 class MapActivity : FragmentActivity(), OnMapReadyCallback {
     private var mapView: MapView? = null
@@ -81,9 +80,6 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Força o tema claro (Light Mode)
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_map)
 
