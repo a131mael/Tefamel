@@ -527,7 +527,8 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
     private fun move(carro: Carro) {
         try {
-            // ARMAZENA O MARCADOR CRIADO NO CAMPO DO CARRO
+            val latLng = carro.latLng ?: return  // sem posição, não adiciona
+            carro.marker.position(latLng)         // define posição no MarkerOptions
             val novoMarker = mMap!!.addMarker(carro.marker)
             carro.setMarkerNoMapa(novoMarker)
         } catch (e: Exception) {

@@ -125,6 +125,72 @@
                 android:textColor="@color/black" />
             </LinearLayout>
         </LinearLayout>
+        <!-- Botões IR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+
+            <LinearLayout
+                android:id="@+id/actionIRDownload"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:paddingVertical="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_download"
+                    android:tint="#E8670A"
+                    android:layout_marginEnd="4dp"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:contentDescription="Baixar IR"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Baixar IR"
+                    android:textSize="13sp"
+                    android:textColor="#E8670A"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/actionIRCompartilhar"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:paddingVertical="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_share"
+                    android:tint="#E8670A"
+                    android:layout_marginEnd="4dp"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:contentDescription="Compartilhar IR"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Compartilhar IR"
+                    android:textSize="13sp"
+                    android:textColor="#E8670A"/>
+            </LinearLayout>
+        </LinearLayout>
+
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"

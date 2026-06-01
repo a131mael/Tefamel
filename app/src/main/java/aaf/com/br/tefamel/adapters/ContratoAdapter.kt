@@ -59,13 +59,16 @@ class ContratoAdapter(
             val financeiroActivity = context as FinanceiroActivity
 
             actionContratoDownload.setOnClickListener {
-                // Baixar/Abrir PDF do Contrato (false = abrir)
                 financeiroActivity.processarContratoPDF(contrato.idContrato, false)
             }
-
             actionContratoCompartilhar.setOnClickListener {
-                // Compartilhar PDF do Contrato (true = compartilhar)
                 financeiroActivity.processarContratoPDF(contrato.idContrato, true)
+            }
+            actionIRDownload.setOnClickListener {
+                financeiroActivity.processarDeclaracaoIR(contrato.idContrato, false)
+            }
+            actionIRCompartilhar.setOnClickListener {
+                financeiroActivity.processarDeclaracaoIR(contrato.idContrato, true)
             }
 
 
