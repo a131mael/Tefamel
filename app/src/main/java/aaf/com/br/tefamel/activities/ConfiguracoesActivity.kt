@@ -222,12 +222,11 @@ class ConfiguracoesActivity : AppCompatActivity() {
             }
             val idContrato = contratos[0].idContrato
             Toast.makeText(this, "Aguarde, gerando declaração IR...", Toast.LENGTH_SHORT).show()
-            contratoService.getPDFDeclaracaoIR(idContrato).enqueue(object : Callback<JsonElement> {
-                override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
-                    if (response.isSuccessful && response.body()?.isJsonObject == true) {
-                        val items = response.body()!!.asJsonObject.getAsJsonArray("@items") ?: return
+            contratoService.getPDFDeclaracaoIR(idContrato).enqueue(object : Callback<okhttp3.ResponseBody> {
+                override fun onResponse(call: Call<okhttp3.ResponseBody>, response: Response<okhttp3.ResponseBody>) {
+                    if (response.isSuccessful && response.body() != null) {
                         try {
-                            val pdfBytes = PDFUtils.converterJsonParaByteArray(items.toString())
+                            val pdfBytes = response.body()!!.bytes()
                             val pdfFile = File(externalCacheDir, "declaracao_ir.pdf")
                             FileOutputStream(pdfFile).use { it.write(pdfBytes) }
                             val uri = FileProvider.getUriForFile(this@ConfiguracoesActivity, "${packageName}.fileprovider", pdfFile)
@@ -240,11 +239,11 @@ class ConfiguracoesActivity : AppCompatActivity() {
                             Toast.makeText(this@ConfiguracoesActivity, "Erro ao abrir IR: ${e.message}", Toast.LENGTH_LONG).show()
                         }
                     } else {
-                        Toast.makeText(this@ConfiguracoesActivity, "Erro ao obter declaração IR.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@ConfiguracoesActivity, "Erro ao obter declaração IR (${response.code()}).", Toast.LENGTH_SHORT).show()
                     }
                 }
-                override fun onFailure(call: Call<JsonElement>, t: Throwable) {
-                    Toast.makeText(this@ConfiguracoesActivity, "Falha de rede ao baixar IR.", Toast.LENGTH_SHORT).show()
+                override fun onFailure(call: Call<okhttp3.ResponseBody>, t: Throwable) {
+                    Toast.makeText(this@ConfiguracoesActivity, "Sem conexão ao baixar IR.", Toast.LENGTH_SHORT).show()
                 }
             })
         }
