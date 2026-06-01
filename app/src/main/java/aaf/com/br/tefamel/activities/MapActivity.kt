@@ -80,42 +80,103 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Força o tema claro (Light Mode)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_map)
 
-        // Inicializa o carro1 e seta o VehicleId
-        carro1 = criarCarro().apply {
-            // ID do veículo que será rastreado (Ajustado para Long, mas tratado para Int na chamada)
-            vehicleId = 11153984L
+        // ── 1. Verificar Google Play Services (necessário para Maps e Location) ──
+        val playAvail = com.google.android.gms.common.GoogleApiAvailability.getInstance()
+            .isGooglePlayServicesAvailable(this)
+        if (playAvail != com.google.android.gms.common.ConnectionResult.SUCCESS) {
+            mostrarErro("Google Play Services não disponível (código $playAvail). Actualiza o Google Play Services e tenta novamente.")
+            return
         }
 
-        // Inicialização do Firebase
+        try {
+            setContentView(R.layout.activity_map)
+        } catch (e: Exception) {
+            mostrarErro("Erro ao carregar o mapa: ${e.message}")
+            return
+        }
+
+        // ── 2. Verificar permissão de localização ──
+        val permGranted = ActivityCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val permDeniedPermanently = !permGranted &&
+            !ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)
+
+        if (permDeniedPermanently) {
+            // Permissão negada permanentemente — mostrar dialog para ir às Definições
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Permissão de Localização")
+                .setMessage("A permissão de localização foi negada. Para ver a sua posição no mapa, active-a nas Definições do telemóvel.\n\nO mapa do van vai abrir na mesma — só a sua localização não aparecerá.")
+                .setPositiveButton("Abrir Definições") { _, _ ->
+                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    intent.data = android.net.Uri.fromParts("package", packageName, null)
+                    startActivity(intent)
+                }
+                .setNegativeButton("Continuar sem localização") { _, _ ->
+                    inicializarMapa(savedInstanceState)
+                }
+                .setCancelable(false)
+                .show()
+            return
+        } else if (!permGranted) {
+            // Pedir permissão pela primeira vez
+            ActivityCompat.requestPermissions(this,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST_CODE)
+        }
+
+        inicializarMapa(savedInstanceState)
+    }
+
+    private fun inicializarMapa(savedInstanceState: Bundle?) {
+        try {
+            carro1 = criarCarro().apply { vehicleId = 11153984L }
+        } catch (e: Exception) {
+            Log.e("MapActivity", "Erro ao criar carro: ${e.message}")
+        }
+
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (!task.isSuccessful) {
-                Log.w("MapActivity", "Falha ao obter o token do dispositivo.", task.exception)
-                return@addOnCompleteListener
+            if (!task.isSuccessful) Log.w("MapActivity", "Firebase token falhou", task.exception)
+        }
+
+        try {
+            fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        } catch (e: Exception) {
+            Log.w("MapActivity", "FusedLocation não disponível: ${e.message}")
+        }
+
+        try {
+            mapView = findViewById(R.id.mapView)
+            if (mapView != null) {
+                mapView!!.onCreate(savedInstanceState)
+                mapView!!.getMapAsync(this)
+            } else {
+                mostrarErro("MapView não encontrado no layout.")
+                return
             }
-            val token = task.result
+        } catch (e: Exception) {
+            mostrarErro("Erro ao iniciar o mapa: ${e.message}\n\nVerifica se o Google Play Services está actualizado.")
+            return
         }
 
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-
-        mapView = findViewById(R.id.mapView)
-        if (mapView != null) {
-            mapView!!.onCreate(savedInstanceState)
-            mapView!!.getMapAsync(this)
+        try {
+            val fabSendLocation = findViewById<FloatingActionButton>(R.id.fab_send_location)
+            fabSendLocation?.setOnClickListener { sendCurrentLocationAndAddMarker() }
+        } catch (e: Exception) {
+            Log.w("MapActivity", "FAB não encontrado: ${e.message}")
         }
+    }
 
-        val fabSendLocation = findViewById<FloatingActionButton>(R.id.fab_send_location)
-        fabSendLocation.setOnClickListener {
-            sendCurrentLocationAndAddMarker()
-        }
-
-        // CHAMA O MÉTODO DE SOLICITAÇÃO DE PERMISSÃO AQUI (NO INÍCIO DA TELA)
-        requestLocationPermission(this)
+    private fun mostrarErro(mensagem: String) {
+        Log.e("MapActivity", "ERRO: $mensagem")
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Erro ao abrir o Mapa")
+            .setMessage(mensagem)
+            .setPositiveButton("OK") { _, _ -> finish() }
+            .setCancelable(false)
+            .show()
     }
 
     override fun onMapReady(map: GoogleMap) {
@@ -695,15 +756,14 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
-            // Verifica se a permissão FINE_LOCATION foi concedida (índice 0 é FINE_LOCATION na lista)
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                // Permissão concedida. Inicia a obtenção da localização e a marcação.
-                Log.d("MapActivity", "Permissões de localização concedidas. Tentando obter localização.")
-                sendCurrentLocationAndAddMarker()
+                // Permissão concedida — inicializar mapa se ainda não foi
+                Log.d("MapActivity", "Permissão concedida")
+                if (mapView == null) inicializarMapa(null)
             } else {
-                // Permissão negada.
-                Log.e("MapActivity", "Permissão de localização negada pelo usuário.")
-                Toast.makeText(this, "Localização precisa é necessária para o mapa e geofencing.", Toast.LENGTH_LONG).show()
+                // Negada — mapa abre na mesma mas sem localização do utilizador
+                Toast.makeText(this, "O mapa do van vai funcionar, mas a sua localização não será mostrada.", Toast.LENGTH_LONG).show()
+                if (mapView == null) inicializarMapa(null)
             }
         }
     }
