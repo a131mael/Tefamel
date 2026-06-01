@@ -76,13 +76,15 @@ class DashboardActivity : AppCompatActivity() {
             }
         }
 
-        // Permissão de localização
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST_CODE)
-        } else {
+        // Localização — só pede se ainda não foi decidido pelo utilizador
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             checkLocationServices()
             getCurrentLocation()
+        } else if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+            // Utilizador negou antes mas pode pedir novamente
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST_CODE)
         }
+        // Se negou permanentemente, não mostra nada — o mapa funciona sem localização do utilizador
 
         val tvWelcome = findViewById<TextView>(R.id.tvWelcome)
         val tvFilhos = findViewById<TextView>(R.id.tvFilhos)
@@ -134,7 +136,7 @@ class DashboardActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) getCurrentLocation()
-            else Toast.makeText(this, "Permissão de localização negada!", Toast.LENGTH_SHORT).show()
+            // Sem Toast quando negado — o mapa do van funciona sem localização do utilizador
         }
     }
 

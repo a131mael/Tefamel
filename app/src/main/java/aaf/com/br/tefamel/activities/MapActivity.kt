@@ -111,8 +111,12 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
             sendCurrentLocationAndAddMarker()
         }
 
-        // CHAMA O MÉTODO DE SOLICITAÇÃO DE PERMISSÃO AQUI (NO INÍCIO DA TELA)
-        requestLocationPermission(this)
+        // Só pede permissão se ainda não foi decidido — não bloqueia abertura do mapa
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED
+            && ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+            requestLocationPermission(this)
+        }
     }
 
     override fun onMapReady(map: GoogleMap) {

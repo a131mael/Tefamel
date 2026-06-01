@@ -151,6 +151,8 @@ class FinanceiroActivity : AppCompatActivity() {
                                 if (todosContratos.isEmpty()) {
                                     Toast.makeText(this@FinanceiroActivity, "Nenhum contrato encontrado.", Toast.LENGTH_SHORT).show()
                                 } else {
+                                    // Ordenar por ano descendente (mais recente primeiro)
+                                    todosContratos.sortByDescending { it.ano }
                                     binding.rvContratos.adapter = ContratoAdapter(this@FinanceiroActivity, todosContratos)
                                 }
                             }
