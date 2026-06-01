@@ -30,6 +30,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
+        Util.init(this)  // detectar rede (local vs externa) uma única vez
         btnLogin    = findViewById(R.id.btnLogin)
         etCpf       = findViewById(R.id.etCpf)
         etPassword  = findViewById(R.id.etPassword)

@@ -74,10 +74,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         app:menu="@menu/bottom_nav_motorista"
-        app:selectedItemIconTint="#FFB657"
-        app:selectedItemTextColor="#FFB657"
-        app:itemIconTint="#888888"
-        app:itemTextColor="#888888"
+        app:itemIconTint="@color/bottom_nav_active_item"
+        app:itemTextColor="@color/bottom_nav_inactive_item"
         android:background="@android:color/white"/>
 
 </LinearLayout>
