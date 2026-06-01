@@ -31,11 +31,11 @@
     <!-- Cor dos ícones e textos do menu inferior -->
     <color name="bottom_nav_color">#444444</color>
 
-    <color name="bottom_nav_background">#808080</color> <!-- Cor roxa -->
+    <color name="bottom_nav_background">#FFFFFF</color>
 
-    <!-- Cor do texto ativo no BottomNavigation -->
-    <color name="bottom_nav_active_item">#D3D3D3</color> <!-- Cor branca -->
+    <!-- Item activo: laranja da marca -->
+    <color name="bottom_nav_active_item">#FFB657</color>
 
-    <!-- Cor do texto inativo no BottomNavigation -->
-    <color name="bottom_nav_inactive_item">#FFFF00</color> <!-- Cor cinza claro -->
+    <!-- Item inactivo: cinzento escuro legível -->
+    <color name="bottom_nav_inactive_item">#666666</color>
 </resources>

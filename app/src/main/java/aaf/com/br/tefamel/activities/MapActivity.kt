@@ -30,7 +30,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.fragment.app.FragmentActivity
+import androidx.appcompat.app.AppCompatActivity
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -53,7 +53,7 @@ import java.util.Date
 import java.util.Locale
 import java.security.AccessControlContext
 
-class MapActivity : FragmentActivity(), OnMapReadyCallback {
+class MapActivity : AppCompatActivity(), OnMapReadyCallback {
     private var mapView: MapView? = null
     private var mMap: GoogleMap? = null
     private var handler: Handler? = null

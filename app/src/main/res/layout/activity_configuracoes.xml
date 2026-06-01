@@ -12,7 +12,7 @@
         android:id="@+id/appBarConfiguracoes"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFEDE6E6"
+        android:background="#FFB657"
         android:fitsSystemWindows="true"
         android:theme="@style/ThemeOverlay.AppCompat.Light">
 
@@ -20,8 +20,8 @@
             android:id="@+id/toolbarConfiguracoes"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="Geral"
-            app:titleTextColor="@color/black"
+            app:title="Configurações"
+            app:titleTextColor="@android:color/white"
             app:contentInsetStartWithNavigation="0dp"
             app:contentInsetStart="16dp" />
     </com.google.android.material.appbar.AppBarLayout>
