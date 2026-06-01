@@ -111,8 +111,7 @@ dependencies {
 
     implementation ("com.google.android.material:material:1.7.0")
 
-    //verificar porque ja adicionou o maps antes
-    implementation ("com.google.android.gms:play-services-maps:17.0.1")
+    // removido: duplicado do play-services-maps:18.1.0 já declarado acima
 
 
     implementation ("com.squareup.retrofit2:retrofit:2.9.0")
