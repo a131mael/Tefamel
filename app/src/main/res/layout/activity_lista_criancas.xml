@@ -6,6 +6,30 @@
     android:orientation="vertical"
     android:background="#F5F5F5">
 
+    <!-- Tabs: Minhas Crianças | Todas as Crianças -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutCriancas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        app:tabGravity="fill"
+        app:tabMode="fixed"
+        app:tabIndicatorColor="#FFB657"
+        app:tabSelectedTextColor="#FFB657"
+        app:tabTextColor="#888888"/>
+
+    <!-- Chips de filtro (só visíveis na aba "Todas") -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupFiltros"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:background="@android:color/white"
+        app:singleSelection="true"
+        android:visibility="gone"/>
+
+    <!-- Barra de pesquisa -->
     <androidx.appcompat.widget.SearchView
         android:id="@+id/searchViewCriancas"
         android:layout_width="match_parent"
@@ -16,19 +40,21 @@
         app:iconifiedByDefault="false"
         app:queryHint="Buscar por nome, escola ou período..." />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvCriancas"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="4dp" />
-
-
+    <!-- Loading -->
     <ProgressBar
         android:id="@+id/progressBarCriancas"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="12dp"
+        android:layout_marginTop="8dp"
         android:visibility="gone" />
+
+    <!-- Lista de crianças -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvCriancas"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="4dp" />
 
 </LinearLayout>

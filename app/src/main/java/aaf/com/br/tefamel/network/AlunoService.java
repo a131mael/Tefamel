@@ -14,10 +14,17 @@ public interface AlunoService {
             @Path("idAluno") Long idAluno
     );
 
-    // Retorna todos os alunos (para motoristas e monitores)
+    // Retorna alunos do carro do motorista/monitor (todos=false, default)
     @GET("EscolarWebService/rest/students")
     Call<JsonElement> getTodosAlunos(
             @Query("memberId") Long memberId
+    );
+
+    // Retorna TODOS os alunos do ano (todos=true) para motorista/monitor seleccionar
+    @GET("EscolarWebService/rest/students")
+    Call<JsonElement> getTodosAlunosGeral(
+            @Query("memberId") Long memberId,
+            @Query("todos") boolean todos
     );
 
 }

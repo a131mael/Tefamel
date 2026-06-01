@@ -15,7 +15,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.tabs.TabLayout
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
@@ -30,21 +32,32 @@ class ListaCriancasActivity : AppCompatActivity() {
     private lateinit var rvCriancas: RecyclerView
     private lateinit var searchView: SearchView
     private lateinit var progressBar: ProgressBar
+    private lateinit var tabLayout: TabLayout
+    private lateinit var chipGroup: ChipGroup
     private lateinit var adapter: CriancaAdapter
-    private val listaDeAlunos: MutableList<AlunoDTO> = mutableListOf()
+
+    // Listas separadas
+    private val listaMinhas: MutableList<AlunoDTO>  = mutableListOf() // carro do motorista
+    private val listaTodas: MutableList<AlunoDTO>   = mutableListOf() // todos os alunos
+    private val listaFiltrada: MutableList<AlunoDTO> = mutableListOf() // lista activa com filtros
+
     private val gson = Gson()
+    private var abaActiva = 0  // 0 = Minhas, 1 = Todas
+    private var filtroActivo = "todos" // todos | sem_carro | com_carro
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_lista_criancas)
 
-        rvCriancas   = findViewById(R.id.rvCriancas)
-        searchView   = findViewById(R.id.searchViewCriancas)
-        progressBar  = findViewById(R.id.progressBarCriancas)
+        rvCriancas  = findViewById(R.id.rvCriancas)
+        searchView  = findViewById(R.id.searchViewCriancas)
+        progressBar = findViewById(R.id.progressBarCriancas)
+        tabLayout   = findViewById(R.id.tabLayoutCriancas)
+        chipGroup   = findViewById(R.id.chipGroupFiltros)
 
         rvCriancas.layoutManager = LinearLayoutManager(this)
 
-        adapter = CriancaAdapter(listaDeAlunos, object : CriancaAdapter.OnCriancaClickListener {
+        adapter = CriancaAdapter(listaFiltrada, object : CriancaAdapter.OnCriancaClickListener {
             override fun onCriancaClick(aluno: AlunoDTO?) {
                 aluno?.let {
                     val intent = Intent(this@ListaCriancasActivity, DetalheCriancaActivity::class.java)
@@ -53,16 +66,101 @@ class ListaCriancasActivity : AppCompatActivity() {
                 }
             }
         })
-
         rvCriancas.adapter = adapter
 
+        setupTabs()
         setupSearch()
-        carregarTodosOsAlunos()
+        setupFiltros()
+        carregarDados()
+    }
+
+    private fun setupTabs() {
+        tabLayout.addTab(tabLayout.newTab().setText("Minhas Crianças"))
+        tabLayout.addTab(tabLayout.newTab().setText("Todas as Crianças"))
+
+        tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                abaActiva = tab.position
+                // Chips de filtro só na aba "Todas"
+                chipGroup.visibility = if (abaActiva == 1) View.VISIBLE else View.GONE
+                filtroActivo = "todos"
+                resetChips()
+                aplicarFiltroEAtualizar()
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
+            override fun onTabReselected(tab: TabLayout.Tab) {}
+        })
+    }
+
+    private fun setupFiltros() {
+        chipGroup.visibility = View.GONE
+
+        // Chip "Todos"
+        val chipTodos = Chip(this).apply {
+            text = "Todos"
+            isCheckable = true
+            isChecked = true
+            id = View.generateViewId()
+        }
+        // Chip "Sem carro"
+        val chipSemCarro = Chip(this).apply {
+            text = "Sem carro"
+            isCheckable = true
+            id = View.generateViewId()
+        }
+        // Chip "Com carro"
+        val chipComCarro = Chip(this).apply {
+            text = "Com carro"
+            isCheckable = true
+            id = View.generateViewId()
+        }
+
+        chipGroup.isSingleSelection = true
+        chipGroup.addView(chipTodos)
+        chipGroup.addView(chipSemCarro)
+        chipGroup.addView(chipComCarro)
+
+        chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (checkedIds.isEmpty()) return@setOnCheckedStateChangeListener
+            filtroActivo = when (checkedIds.first()) {
+                chipSemCarro.id -> "sem_carro"
+                chipComCarro.id -> "com_carro"
+                else -> "todos"
+            }
+            aplicarFiltroEAtualizar()
+        }
+    }
+
+    private fun resetChips() {
+        for (i in 0 until chipGroup.childCount) {
+            val chip = chipGroup.getChildAt(i) as? Chip
+            chip?.isChecked = (i == 0) // só o primeiro ("Todos") fica checked
+        }
+    }
+
+    private fun aplicarFiltroEAtualizar() {
+        val base = if (abaActiva == 0) listaMinhas else listaTodas
+
+        val filtrada = when (filtroActivo) {
+            "sem_carro" -> base.filter { it.idaVolta == 0 || it.idaVolta == null.hashCode() }
+            "com_carro" -> base.filter { it.idaVolta != 0 }
+            else -> base
+        }
+
+        listaFiltrada.clear()
+        listaFiltrada.addAll(filtrada)
+        adapter.notifyDataSetChanged()
+
+        if (listaFiltrada.isEmpty()) {
+            val msg = if (abaActiva == 0) "Nenhuma criança atribuída ao seu carro."
+                      else "Nenhuma criança encontrada."
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun setupSearch() {
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean = false
+            override fun onQueryTextSubmit(query: String?) = false
             override fun onQueryTextChange(newText: String?): Boolean {
                 if (::adapter.isInitialized) adapter.filter.filter(newText)
                 return true
@@ -70,13 +168,7 @@ class ListaCriancasActivity : AppCompatActivity() {
         })
     }
 
-    /**
-     * CORRECÇÃO: passa o memberId do utilizador logado como query param.
-     * O backend filtra por papel (motorista → carro, pai → filhos).
-     * Antes: GET /students sem parâmetro → 404 ou lista vazia.
-     * Agora: GET /students?memberId=X → lista filtrada correctamente.
-     */
-    private fun carregarTodosOsAlunos() {
+    private fun carregarDados() {
         val memberId = AppSingleton.loggedUser?.id ?: run {
             Toast.makeText(this, "Utilizador não autenticado.", Toast.LENGTH_SHORT).show()
             return
@@ -84,83 +176,71 @@ class ListaCriancasActivity : AppCompatActivity() {
 
         showLoading(true)
 
-        val alunoService = RetrofitClient.getClient(Util.getEndPoint())
-            .create(AlunoService::class.java)
+        val service = RetrofitClient.getClient(Util.getEndPoint()).create(AlunoService::class.java)
 
-        // CORRECÇÃO: getTodosAlunos agora recebe memberId
-        alunoService.getTodosAlunos(memberId).enqueue(object : Callback<JsonElement> {
-            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
-                showLoading(false)
+        var concluidos = 0
+        val total = 2
 
-                if (!response.isSuccessful || response.body() == null) {
-                    Toast.makeText(
-                        this@ListaCriancasActivity,
-                        "Erro ao carregar alunos: ${response.code()}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return
-                }
-
-                try {
-                    val body = response.body()!!
-
-                    // Suporta resposta em array directo ou dentro de @items
-                    val array: JsonArray? = when {
-                        body.isJsonArray -> body.asJsonArray
-                        body.isJsonObject && body.asJsonObject.has("@items") ->
-                            body.asJsonObject.getAsJsonArray("@items")
-                        body.isJsonObject && body.asJsonObject.has("items") ->
-                            body.asJsonObject.getAsJsonArray("items")
-                        else -> null
-                    }
-
-                    if (array != null) {
-                        for (element in array) {
-                            try {
-                                val aluno = gson.fromJson(element, AlunoDTO::class.java)
-                                if (aluno?.nomeAluno != null) listaDeAlunos.add(aluno)
-                            } catch (_: Exception) { }
-                        }
-                    } else {
-                        // Resposta é um único aluno
-                        val aluno = gson.fromJson(body, AlunoDTO::class.java)
-                        if (aluno?.nomeAluno != null) listaDeAlunos.add(aluno)
-                    }
-
-                    listaDeAlunos.sortBy { it.nomeAluno?.lowercase().orEmpty() }
-                    adapter.notifyDataSetChanged()
-
-                    if (listaDeAlunos.isEmpty()) {
-                        Toast.makeText(
-                            this@ListaCriancasActivity,
-                            "Nenhum aluno encontrado.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-
-                } catch (e: Exception) {
-                    Toast.makeText(
-                        this@ListaCriancasActivity,
-                        "Erro ao processar dados: ${e.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    e.printStackTrace()
+        fun onAmbosCarregados() {
+            concluidos++
+            if (concluidos == total) {
+                runOnUiThread {
+                    showLoading(false)
+                    aplicarFiltroEAtualizar()
                 }
             }
+        }
 
+        // Lista 1 — Minhas crianças (do carro do motorista)
+        service.getTodosAlunos(memberId).enqueue(object : Callback<JsonElement> {
+            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                parseAlunos(response)?.let { listaMinhas.addAll(it) }
+                onAmbosCarregados()
+            }
             override fun onFailure(call: Call<JsonElement>, t: Throwable) {
-                showLoading(false)
-                Toast.makeText(
-                    this@ListaCriancasActivity,
-                    "Falha de conexão: ${t.message}",
-                    Toast.LENGTH_LONG
-                ).show()
-                t.printStackTrace()
+                onAmbosCarregados()
+            }
+        })
+
+        // Lista 2 — Todas as crianças
+        service.getTodosAlunosGeral(memberId, true).enqueue(object : Callback<JsonElement> {
+            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
+                parseAlunos(response)?.let { listaTodas.addAll(it) }
+                onAmbosCarregados()
+            }
+            override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                onAmbosCarregados()
             }
         })
     }
 
-    private fun showLoading(isLoading: Boolean) {
-        progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+    private fun parseAlunos(response: Response<JsonElement>): List<AlunoDTO>? {
+        if (!response.isSuccessful || response.body() == null) return null
+        return try {
+            val body = response.body()!!
+            val array: JsonArray? = when {
+                body.isJsonArray -> body.asJsonArray
+                body.isJsonObject && body.asJsonObject.has("@items") ->
+                    body.asJsonObject.getAsJsonArray("@items")
+                body.isJsonObject && body.asJsonObject.has("items") ->
+                    body.asJsonObject.getAsJsonArray("items")
+                else -> null
+            }
+            val lista = mutableListOf<AlunoDTO>()
+            array?.forEach { el ->
+                try {
+                    val a = gson.fromJson(el, AlunoDTO::class.java)
+                    if (a?.nomeAluno != null) lista.add(a)
+                } catch (_: Exception) {}
+            }
+            lista.sortBy { it.nomeAluno?.lowercase() }
+            lista
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun showLoading(show: Boolean) {
+        progressBar.visibility = if (show) View.VISIBLE else View.GONE
     }
 }
