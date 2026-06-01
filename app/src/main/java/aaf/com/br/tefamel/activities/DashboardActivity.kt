@@ -47,12 +47,11 @@ class DashboardActivity : AppCompatActivity() {
 
         val bottomNavigationView = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
 
-        // --- LÓGICA DE VISIBILIDADE DO MENU ---
-        // Verificamos o tipo do usuário. Se for comum (ex: 4), escondemos o item de crianças
-        val tipoUsuario = AppSingleton.loggedUser.tipoMembro
-        if (tipoUsuario == 4) { // AJUSTE: Troque o 4 pelo ID do seu usuário comum
-            bottomNavigationView.menu.findItem(R.id.nav_criancas).isVisible = false
-        }
+        // Pais (tipo 3 = USUARIO/ALUNO) não veem a aba de crianças — é para motoristas/admins
+        val tipoUsuario = AppSingleton.loggedUser?.tipoMembro ?: 3
+        val ehMotoristaOuAdmin = tipoUsuario == 1 || tipoUsuario == 9 ||
+                                  tipoUsuario == 2 || tipoUsuario == 6 || tipoUsuario == 10
+        bottomNavigationView.menu.findItem(R.id.nav_criancas)?.isVisible = ehMotoristaOuAdmin
 
         bottomNavigationView.setOnItemSelectedListener { item: MenuItem ->
             when (item.itemId) {

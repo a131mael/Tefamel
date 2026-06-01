@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.tabs.TabLayout
@@ -34,6 +35,7 @@ class ListaCriancasActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var tabLayout: TabLayout
     private lateinit var chipGroup: ChipGroup
+    private lateinit var bottomNav: BottomNavigationView
     private lateinit var adapter: CriancaAdapter
 
     // Listas separadas
@@ -54,6 +56,24 @@ class ListaCriancasActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBarCriancas)
         tabLayout   = findViewById(R.id.tabLayoutCriancas)
         chipGroup   = findViewById(R.id.chipGroupFiltros)
+        bottomNav   = findViewById(R.id.bottomNavMot)
+
+        // Bottom navigation — motorista/monitor
+        bottomNav.selectedItemId = R.id.nav_mot_criancas
+        bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_mot_criancas -> true // já estamos aqui
+                R.id.nav_mot_mapa -> {
+                    startActivity(Intent(this, MapActivity::class.java))
+                    false
+                }
+                R.id.nav_mot_config -> {
+                    startActivity(Intent(this, ConfiguracoesActivity::class.java))
+                    false
+                }
+                else -> false
+            }
+        }
 
         rvCriancas.layoutManager = LinearLayoutManager(this)
 
@@ -82,7 +102,8 @@ class ListaCriancasActivity : AppCompatActivity() {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 abaActiva = tab.position
                 // Chips de filtro só na aba "Todas"
-                chipGroup.visibility = if (abaActiva == 1) View.VISIBLE else View.GONE
+                val scrollChips = findViewById<View>(R.id.scrollChips)
+                scrollChips.visibility = if (abaActiva == 1) View.VISIBLE else View.GONE
                 filtroActivo = "todos"
                 resetChips()
                 aplicarFiltroEAtualizar()

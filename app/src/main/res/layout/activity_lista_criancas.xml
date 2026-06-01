@@ -18,23 +18,32 @@
         app:tabSelectedTextColor="#FFB657"
         app:tabTextColor="#888888"/>
 
-    <!-- Chips de filtro (só visíveis na aba "Todas") -->
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/chipGroupFiltros"
+    <!-- Chips de filtro (só na aba "Todas") -->
+    <HorizontalScrollView
+        android:id="@+id/scrollChips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="6dp"
         android:background="@android:color/white"
-        app:singleSelection="true"
-        android:visibility="gone"/>
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupFiltros"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            app:singleSelection="true"/>
+
+    </HorizontalScrollView>
 
     <!-- Barra de pesquisa -->
     <androidx.appcompat.widget.SearchView
         android:id="@+id/searchViewCriancas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="8dp"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginTop="4dp"
         android:background="@android:color/white"
         android:elevation="2dp"
         app:iconifiedByDefault="false"
@@ -55,6 +64,20 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:paddingBottom="4dp"
         android:padding="4dp" />
+
+    <!-- Bottom Navigation — motorista/monitor -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavMot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        app:menu="@menu/bottom_nav_motorista"
+        app:selectedItemIconTint="#FFB657"
+        app:selectedItemTextColor="#FFB657"
+        app:itemIconTint="#888888"
+        app:itemTextColor="#888888"
+        android:background="@android:color/white"/>
 
 </LinearLayout>
