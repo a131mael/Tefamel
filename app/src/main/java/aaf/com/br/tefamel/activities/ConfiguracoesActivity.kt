@@ -227,7 +227,9 @@ class ConfiguracoesActivity : AppCompatActivity() {
                     if (response.isSuccessful && response.body() != null) {
                         try {
                             val pdfBytes = response.body()!!.bytes()
-                            val pdfFile = File(externalCacheDir, "declaracao_ir.pdf")
+                            val dir = cacheDir ?: filesDir
+                            dir.mkdirs()
+                            val pdfFile = File(dir, "declaracao_ir.pdf")
                             FileOutputStream(pdfFile).use { it.write(pdfBytes) }
                             val uri = FileProvider.getUriForFile(this@ConfiguracoesActivity, "${packageName}.fileprovider", pdfFile)
                             val intent = Intent(Intent.ACTION_VIEW).apply {
