@@ -659,22 +659,12 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
     private fun requestLocationPermission(activity: Activity?) {
         if (activity == null) return
 
+        // Apenas localização em primeiro plano (ACCESS_FINE_LOCATION)
+        // NÃO pedir ACCESS_BACKGROUND_LOCATION — abre as Definições do Android e tira o utilizador do app
         val permissionsToRequest = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION)
 
-        // Adiciona a permissão de segundo plano apenas para Android Q (API 29) ou superior
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            permissionsToRequest.add(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-        }
-
-        // Se a permissão já foi concedida, não precisamos solicitar de novo, a não ser a de Background (que pode ser a segunda a aparecer)
         val fineGranted = isLocationPermissionGranted(activity)
-        val backgroundGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
-        } else {
-            true // Não se aplica a versões anteriores
-        }
-
-        if (fineGranted && backgroundGranted) {
+        if (fineGranted) {
             return
         }
 

@@ -47,11 +47,12 @@ class DashboardActivity : AppCompatActivity() {
 
         val bottomNavigationView = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
 
-        // Pais (tipo 3 = USUARIO/ALUNO) não veem a aba de crianças — é para motoristas/admins
-        val tipoUsuario = AppSingleton.loggedUser?.tipoMembro ?: 3
-        val ehMotoristaOuAdmin = tipoUsuario == 1 || tipoUsuario == 9 ||
-                                  tipoUsuario == 2 || tipoUsuario == 6 || tipoUsuario == 10
-        bottomNavigationView.menu.findItem(R.id.nav_criancas)?.isVisible = ehMotoristaOuAdmin
+        // --- LÓGICA DE VISIBILIDADE DO MENU ---
+        // Verificamos o tipo do usuário. Se for comum (ex: 4), escondemos o item de crianças
+        val tipoUsuario = AppSingleton.loggedUser.tipoMembro
+        if (tipoUsuario == 4) { // AJUSTE: Troque o 4 pelo ID do seu usuário comum
+            bottomNavigationView.menu.findItem(R.id.nav_criancas).isVisible = false
+        }
 
         bottomNavigationView.setOnItemSelectedListener { item: MenuItem ->
             when (item.itemId) {
@@ -76,15 +77,13 @@ class DashboardActivity : AppCompatActivity() {
             }
         }
 
-        // Localização — só pede se ainda não foi decidido pelo utilizador
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+        // Permissão de localização
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST_CODE)
+        } else {
             checkLocationServices()
             getCurrentLocation()
-        } else if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
-            // Utilizador negou antes mas pode pedir novamente
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST_CODE)
         }
-        // Se negou permanentemente, não mostra nada — o mapa funciona sem localização do utilizador
 
         val tvWelcome = findViewById<TextView>(R.id.tvWelcome)
         val tvFilhos = findViewById<TextView>(R.id.tvFilhos)
@@ -136,7 +135,7 @@ class DashboardActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) getCurrentLocation()
-            // Sem Toast quando negado — o mapa do van funciona sem localização do utilizador
+            else Toast.makeText(this, "Permissão de localização negada!", Toast.LENGTH_SHORT).show()
         }
     }
 
