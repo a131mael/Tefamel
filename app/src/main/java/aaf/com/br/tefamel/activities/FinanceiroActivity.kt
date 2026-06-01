@@ -218,9 +218,8 @@ class FinanceiroActivity : AppCompatActivity() {
     // -------------------------------------------------------------------------
 
     fun processarContratoPDF(idContrato: Long, forSharing: Boolean) {
-        // Nota: o servidor gera a Declaração IR para este contrato (não há endpoint de contrato separado)
         val acao = if (forSharing) "Compartilhando" else "Baixando"
-        Toast.makeText(this, "$acao declaração IR...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "$acao contrato...", Toast.LENGTH_SHORT).show()
         showLoading(true)
 
         service.getContratoPDF(idContrato).enqueue(object : Callback<okhttp3.ResponseBody> {
@@ -230,7 +229,41 @@ class FinanceiroActivity : AppCompatActivity() {
                     try {
                         val pdfBytes = response.body()!!.bytes()
                         if (pdfBytes == null || pdfBytes.isEmpty()) {
-                            Toast.makeText(this@FinanceiroActivity, "Declaração sem conteúdo.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(this@FinanceiroActivity, "Contrato sem conteúdo PDF.", Toast.LENGTH_LONG).show()
+                            return
+                        }
+                        val dir = cacheDir ?: filesDir
+                        dir.mkdirs()
+                        val pdfFile = File(dir, "contrato_${idContrato}.pdf")
+                        FileOutputStream(pdfFile).use { it.write(pdfBytes) }
+                        if (forSharing) compartilharPDFSeguro(pdfFile) else abrirPDFSeguro(pdfFile)
+                    } catch (e: Exception) {
+                        Toast.makeText(this@FinanceiroActivity, "Erro: ${e.javaClass.simpleName} — ${e.message ?: "erro desconhecido"}", Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    Toast.makeText(this@FinanceiroActivity, "Contrato não disponível (código ${response.code()}).", Toast.LENGTH_LONG).show()
+                }
+            }
+            override fun onFailure(call: Call<okhttp3.ResponseBody>, t: Throwable) {
+                showLoading(false)
+                Toast.makeText(this@FinanceiroActivity, "Sem conexão: ${t.message}", Toast.LENGTH_LONG).show()
+            }
+        })
+    }
+
+    fun processarDeclaracaoIR(idContrato: Long, forSharing: Boolean) {
+        val acao = if (forSharing) "Compartilhando" else "Baixando"
+        Toast.makeText(this, "$acao declaração IR...", Toast.LENGTH_SHORT).show()
+        showLoading(true)
+
+        service.getPDFDeclaracaoIR(idContrato).enqueue(object : Callback<okhttp3.ResponseBody> {
+            override fun onResponse(call: Call<okhttp3.ResponseBody>, response: Response<okhttp3.ResponseBody>) {
+                showLoading(false)
+                if (response.isSuccessful && response.body() != null) {
+                    try {
+                        val pdfBytes = response.body()!!.bytes()
+                        if (pdfBytes == null || pdfBytes.isEmpty()) {
+                            Toast.makeText(this@FinanceiroActivity, "Declaração IR sem conteúdo.", Toast.LENGTH_LONG).show()
                             return
                         }
                         val dir = cacheDir ?: filesDir
@@ -242,7 +275,7 @@ class FinanceiroActivity : AppCompatActivity() {
                         Toast.makeText(this@FinanceiroActivity, "Erro: ${e.javaClass.simpleName} — ${e.message ?: "erro desconhecido"}", Toast.LENGTH_LONG).show()
                     }
                 } else {
-                    Toast.makeText(this@FinanceiroActivity, "Declaração não disponível (código ${response.code()}).", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@FinanceiroActivity, "Declaração IR não disponível (código ${response.code()}).", Toast.LENGTH_LONG).show()
                 }
             }
             override fun onFailure(call: Call<okhttp3.ResponseBody>, t: Throwable) {

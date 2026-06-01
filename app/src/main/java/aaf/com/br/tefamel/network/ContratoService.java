@@ -39,9 +39,9 @@ public interface ContratoService {
     @GET("EscolarWebService/rest/students/declaracaoIR/{idContrato}")
     Call<ResponseBody> getPDFDeclaracaoIR(@Path("idContrato") Long idContrato);
 
-    // PDF do contrato (mesmo endpoint que IR)
+    // PDF do contrato de transporte (endpoint próprio)
     @Streaming
-    @GET("EscolarWebService/rest/students/declaracaoIR/{idContrato}")
+    @GET("EscolarWebService/rest/students/contratoPDF/{idContrato}")
     Call<ResponseBody> getContratoPDF(@Path("idContrato") Long idContrato);
 
     // NOVO: dados Pix de um boleto (Feature pagamento)
