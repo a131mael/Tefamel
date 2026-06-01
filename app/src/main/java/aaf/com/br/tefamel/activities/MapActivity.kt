@@ -51,6 +51,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.security.AccessControlContext
 
 class MapActivity : FragmentActivity(), OnMapReadyCallback {
     private var mapView: MapView? = null
@@ -64,7 +65,6 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
     // Ponto central de controle do estado do veículo
     private var carro1: Carro? = null
-    private var erroRedeExibido = false  // evita spam de Toast a cada 5s
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
@@ -80,7 +80,9 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Força o tema claro (Light Mode)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_map)
 
@@ -112,12 +114,8 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
             sendCurrentLocationAndAddMarker()
         }
 
-        // Só pede permissão se ainda não foi decidido — não bloqueia abertura do mapa
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED
-            && ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
-            requestLocationPermission(this)
-        }
+        // CHAMA O MÉTODO DE SOLICITAÇÃO DE PERMISSÃO AQUI (NO INÍCIO DA TELA)
+        requestLocationPermission(this)
     }
 
     override fun onMapReady(map: GoogleMap) {
@@ -208,7 +206,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
                     ) {
                         if (response.isSuccessful && response.body() != null) {
                             Log.d("MapActivity", "API OK (onResponse). Tamanho: ${response.body()?.size ?: 0}")
-                            erroRedeExibido = false  // conexão restaurada
+                            // Passa o carro e os dados
                             CoroutineScope(Dispatchers.Main).launch {
                                 updateMarkers(carro, response.body())
                             }
@@ -223,12 +221,9 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
                     override fun onFailure(call: Call<List<Coordenada>?>, t: Throwable) {
                         Log.e("MapActivity", "Falha na chamada (onFailure): " + t.message)
+                        // Passa o carro e lista vazia
                         CoroutineScope(Dispatchers.Main).launch {
                             updateMarkers(carro, emptyList())
-                            if (!erroRedeExibido) {
-                                erroRedeExibido = true
-                                Toast.makeText(this@MapActivity, "Sem conexão com o servidor.", Toast.LENGTH_LONG).show()
-                            }
                         }
                     }
                 })
@@ -393,7 +388,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         val morningEnd = createCalendar(9, 0)
 
         val noonStart = createCalendar(10, 50)
-        val noonEnd = createCalendar(14, 30)
+        val noonEnd = createCalendar(14, 0)
 
         val afternoonStart = createCalendar(16, 20)
         val afternoonEnd = createCalendar(20, 0)
@@ -417,7 +412,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         val morningStart = createCalendar(6, 0)
         val morningEnd = createCalendar(9, 0)
         val noonStart = createCalendar(10, 50)
-        val noonEnd = createCalendar(14, 30)
+        val noonEnd = createCalendar(15, 0)
         val afternoonStart = createCalendar(16, 20)
         val afternoonEnd = createCalendar(20, 0)
 
@@ -480,7 +475,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
                 val sortedCoordenadas = coordenadasHistorico.sortedBy { it.data }
                 // Atualiza a lista antiga (localizacoes) para compatibilidade, se necessário
                 carro.localizacoes = sortedCoordenadas
-                carro.nomeNoMapa = AppSingleton.nomeVan ?: "Van Escolar"
+                carro.nomeNoMapa = "Hilton"
 
                 val lastLocation = sortedCoordenadas.last()
                 val latLng = LatLng(lastLocation.lat, lastLocation.lon)
@@ -664,11 +659,22 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
     private fun requestLocationPermission(activity: Activity?) {
         if (activity == null) return
 
-        // Apenas localização em primeiro plano — não pedimos background (abre Definições e quebra o fluxo)
         val permissionsToRequest = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION)
 
+        // Adiciona a permissão de segundo plano apenas para Android Q (API 29) ou superior
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            permissionsToRequest.add(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        }
+
+        // Se a permissão já foi concedida, não precisamos solicitar de novo, a não ser a de Background (que pode ser a segunda a aparecer)
         val fineGranted = isLocationPermissionGranted(activity)
-        if (fineGranted) {
+        val backgroundGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContextCompat.checkSelfPermission(activity, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true // Não se aplica a versões anteriores
+        }
+
+        if (fineGranted && backgroundGranted) {
             return
         }
 
