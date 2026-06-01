@@ -1,7 +1,8 @@
 package aaf.com.br.tefamel.network;
 
 import org.aaf.escolar.BoletoDTO;
-import com.google.gson.JsonElement; // Novo import necessário
+import com.google.gson.JsonElement;
+import okhttp3.ResponseBody;
 
 import java.util.List;
 
@@ -11,6 +12,7 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.Body;
 import retrofit2.http.PUT;
+import retrofit2.http.Streaming;
 
 public interface ContratoService {
 
@@ -27,22 +29,20 @@ public interface ContratoService {
             @Path("idContrato") Long idContrato
     );
 
-    // PDF de um boleto específico (JSON convertido em byte[])
+    // PDF de um boleto — servidor retorna application/pdf binário
+    @Streaming
     @GET("EscolarWebService/rest/students/boleto/{idBoleto}")
-    Call<JsonElement> getBoletoPDF( // <-- CORRIGIDO para JsonElement
-                                    @Path("idBoleto") Long idBoleto
-    );
+    Call<ResponseBody> getBoletoPDF(@Path("idBoleto") Long idBoleto);
 
-    // PDF da declaração de IR de um contrato (JSON convertido em byte[])
+    // PDF da declaração de IR
+    @Streaming
     @GET("EscolarWebService/rest/students/declaracaoIR/{idContrato}")
-    Call<JsonElement> getPDFDeclaracaoIR( // <-- CORRIGIDO para JsonElement
-                                          @Path("idContrato") Long idContrato
-    );
+    Call<ResponseBody> getPDFDeclaracaoIR(@Path("idContrato") Long idContrato);
 
-
+    // PDF do contrato (mesmo endpoint que IR)
+    @Streaming
     @GET("EscolarWebService/rest/students/declaracaoIR/{idContrato}")
-    Call<JsonElement> getContratoPDF( // <-- CORRIGIDO para JsonElement
-                                          @Path("idContrato") Long idContrato );
+    Call<ResponseBody> getContratoPDF(@Path("idContrato") Long idContrato);
 
     // NOVO: dados Pix de um boleto (Feature pagamento)
     @GET("EscolarWebService/rest/students/boleto/{idBoleto}/pix")

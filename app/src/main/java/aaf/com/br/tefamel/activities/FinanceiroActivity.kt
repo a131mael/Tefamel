@@ -181,54 +181,28 @@ class FinanceiroActivity : AppCompatActivity() {
 
     fun processarBoletoPDF(idBoleto: Long, forSharing: Boolean) {
         val acao = if (forSharing) "Compartilhando" else "Baixando"
-        Toast.makeText(this, "$acao boleto #$idBoleto...", Toast.LENGTH_SHORT).show()
-        showLoading(true) // NOVO: Inicia o carregamento
+        Toast.makeText(this, "$acao boleto...", Toast.LENGTH_SHORT).show()
+        showLoading(true)
 
-        service.getBoletoPDF(idBoleto).enqueue(object : Callback<JsonElement> {
-            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
-                showLoading(false) // NOVO: Finaliza o carregamento
-
-                if (response.isSuccessful && response.body() != null && response.body()!!.isJsonObject) {
-
-                    val jsonObject = response.body()!!.asJsonObject
-                    val contentJsonArray = jsonObject.getAsJsonArray("@items")
-
-                    if (contentJsonArray == null) {
-                        Toast.makeText(this@FinanceiroActivity, "Erro: Array '@items' não encontrado no retorno do servidor.", Toast.LENGTH_LONG).show()
-                        return
-                    }
-
-                    val contentJsonString = contentJsonArray.toString()
-                    val nomeArquivo = "boleto_${idBoleto}.pdf"
-
+        service.getBoletoPDF(idBoleto).enqueue(object : Callback<okhttp3.ResponseBody> {
+            override fun onResponse(call: Call<okhttp3.ResponseBody>, response: Response<okhttp3.ResponseBody>) {
+                showLoading(false)
+                if (response.isSuccessful && response.body() != null) {
                     try {
-                        val pdfBytes = PDFUtils.converterJsonParaByteArray(contentJsonString)
-                        val pdfFile = File(externalCacheDir, nomeArquivo)
-
-                        FileOutputStream(pdfFile).use { fos ->
-                            fos.write(pdfBytes)
-                            fos.flush()
-                        }
-
-                        if (forSharing) {
-                            compartilharPDFSeguro(pdfFile)
-                        } else {
-                            abrirPDFSeguro(pdfFile)
-                        }
-
+                        val pdfBytes = response.body()!!.bytes()
+                        val pdfFile = File(externalCacheDir, "boleto_${idBoleto}.pdf")
+                        FileOutputStream(pdfFile).use { it.write(pdfBytes) }
+                        if (forSharing) compartilharPDFSeguro(pdfFile) else abrirPDFSeguro(pdfFile)
                     } catch (e: Exception) {
                         Toast.makeText(this@FinanceiroActivity, "Erro ao processar PDF: ${e.message}", Toast.LENGTH_LONG).show()
-                        e.printStackTrace()
                     }
                 } else {
-                    Toast.makeText(this@FinanceiroActivity, "$acao: Erro ao obter PDF. Código: ${response.code()}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@FinanceiroActivity, "Erro ao obter boleto (código ${response.code()}).", Toast.LENGTH_LONG).show()
                 }
             }
-
-            override fun onFailure(call: Call<JsonElement>, t: Throwable) {
-                showLoading(false) // NOVO: Finaliza o carregamento em caso de falha
-                Toast.makeText(this@FinanceiroActivity, "Falha de rede ao $acao boleto.", Toast.LENGTH_LONG).show()
-                t.printStackTrace()
+            override fun onFailure(call: Call<okhttp3.ResponseBody>, t: Throwable) {
+                showLoading(false)
+                Toast.makeText(this@FinanceiroActivity, "Sem conexão ao baixar boleto.", Toast.LENGTH_LONG).show()
             }
         })
     }
@@ -239,55 +213,28 @@ class FinanceiroActivity : AppCompatActivity() {
 
     fun processarContratoPDF(idContrato: Long, forSharing: Boolean) {
         val acao = if (forSharing) "Compartilhando" else "Baixando"
-        Toast.makeText(this, "$acao contrato #$idContrato...", Toast.LENGTH_SHORT).show()
-        showLoading(true) // NOVO: Inicia o carregamento
+        Toast.makeText(this, "$acao contrato...", Toast.LENGTH_SHORT).show()
+        showLoading(true)
 
-        // Assumindo que você tem getContratoPDF no ContratoService
-        service.getContratoPDF(idContrato).enqueue(object : Callback<JsonElement> {
-            override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
-                showLoading(false) // NOVO: Finaliza o carregamento
-
-                if (response.isSuccessful && response.body() != null && response.body()!!.isJsonObject) {
-
-                    val jsonObject = response.body()!!.asJsonObject
-                    val contentJsonArray = jsonObject.getAsJsonArray("@items")
-
-                    if (contentJsonArray == null) {
-                        Toast.makeText(this@FinanceiroActivity, "Erro: Array '@items' não encontrado no retorno do servidor.", Toast.LENGTH_LONG).show()
-                        return
-                    }
-
-                    val contentJsonString = contentJsonArray.toString()
-                    val nomeArquivo = "contrato_${idContrato}.pdf"
-
+        service.getContratoPDF(idContrato).enqueue(object : Callback<okhttp3.ResponseBody> {
+            override fun onResponse(call: Call<okhttp3.ResponseBody>, response: Response<okhttp3.ResponseBody>) {
+                showLoading(false)
+                if (response.isSuccessful && response.body() != null) {
                     try {
-                        val pdfBytes = PDFUtils.converterJsonParaByteArray(contentJsonString)
-                        val pdfFile = File(externalCacheDir, nomeArquivo)
-
-                        FileOutputStream(pdfFile).use { fos ->
-                            fos.write(pdfBytes)
-                            fos.flush()
-                        }
-
-                        if (forSharing) {
-                            compartilharPDFSeguro(pdfFile)
-                        } else {
-                            abrirPDFSeguro(pdfFile)
-                        }
-
+                        val pdfBytes = response.body()!!.bytes()
+                        val pdfFile = File(externalCacheDir, "contrato_${idContrato}.pdf")
+                        FileOutputStream(pdfFile).use { it.write(pdfBytes) }
+                        if (forSharing) compartilharPDFSeguro(pdfFile) else abrirPDFSeguro(pdfFile)
                     } catch (e: Exception) {
-                        Toast.makeText(this@FinanceiroActivity, "Erro ao processar PDF do Contrato: ${e.message}", Toast.LENGTH_LONG).show()
-                        e.printStackTrace()
+                        Toast.makeText(this@FinanceiroActivity, "Erro ao processar PDF: ${e.message}", Toast.LENGTH_LONG).show()
                     }
                 } else {
-                    Toast.makeText(this@FinanceiroActivity, "$acao Contrato: Erro ao obter PDF. Código: ${response.code()}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@FinanceiroActivity, "Erro ao obter contrato (código ${response.code()}).", Toast.LENGTH_LONG).show()
                 }
             }
-
-            override fun onFailure(call: Call<JsonElement>, t: Throwable) {
-                showLoading(false) // NOVO: Finaliza o carregamento em caso de falha
-                Toast.makeText(this@FinanceiroActivity, "Falha de rede ao $acao contrato.", Toast.LENGTH_LONG).show()
-                t.printStackTrace()
+            override fun onFailure(call: Call<okhttp3.ResponseBody>, t: Throwable) {
+                showLoading(false)
+                Toast.makeText(this@FinanceiroActivity, "Sem conexão ao baixar contrato.", Toast.LENGTH_LONG).show()
             }
         })
     }
