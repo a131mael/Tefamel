@@ -99,34 +99,8 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
             return
         }
 
-        // ── 2. Verificar permissão de localização ──
-        val permGranted = ActivityCompat.checkSelfPermission(
-            this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val permDeniedPermanently = !permGranted &&
-            !ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)
-
-        if (permDeniedPermanently) {
-            // Permissão negada permanentemente — mostrar dialog para ir às Definições
-            android.app.AlertDialog.Builder(this)
-                .setTitle("Permissão de Localização")
-                .setMessage("A permissão de localização foi negada. Para ver a sua posição no mapa, active-a nas Definições do telemóvel.\n\nO mapa do van vai abrir na mesma — só a sua localização não aparecerá.")
-                .setPositiveButton("Abrir Definições") { _, _ ->
-                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    intent.data = android.net.Uri.fromParts("package", packageName, null)
-                    startActivity(intent)
-                }
-                .setNegativeButton("Continuar sem localização") { _, _ ->
-                    inicializarMapa(savedInstanceState)
-                }
-                .setCancelable(false)
-                .show()
-            return
-        } else if (!permGranted) {
-            // Pedir permissão pela primeira vez
-            ActivityCompat.requestPermissions(this,
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST_CODE)
-        }
-
+        // Abrir mapa directo — localização do utilizador não é obrigatória
+        // O mapa mostra o van via Getrak independentemente desta permissão
         inicializarMapa(savedInstanceState)
     }
 
