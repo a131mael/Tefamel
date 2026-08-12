@@ -347,7 +347,9 @@ class ConfiguracoesActivity : AppCompatActivity() {
                         }
                         val tv = android.widget.TextView(this@ConfiguracoesActivity).apply {
                             text = label; textSize = 14f
-                            layoutParams = android.widget.LinearLayout.LayoutParams(120, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT)
+                            maxLines = 1
+                            setSingleLine(true)
+                            layoutParams = android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = 12 }
                         }
                         val sp = android.widget.Spinner(this@ConfiguracoesActivity).apply {
                             adapter = android.widget.ArrayAdapter(this@ConfiguracoesActivity, android.R.layout.simple_spinner_dropdown_item, nomes)
