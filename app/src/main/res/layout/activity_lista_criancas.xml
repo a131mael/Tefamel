@@ -4,19 +4,39 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/fundo_tefamel">
+    android:background="@drawable/fundo_sem_logo">
 
-    <!-- Tabs: Minhas Crianças | Todas as Crianças -->
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tabLayoutCriancas"
+    <!-- Cabeçalho laranja com título e tabs integrados -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
-        app:tabGravity="fill"
-        app:tabMode="fixed"
-        app:tabIndicatorColor="#FFB657"
-        app:tabSelectedTextColor="#FFB657"
-        app:tabTextColor="#888888"/>
+        android:orientation="vertical"
+        android:background="#FFB657">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Crianças"
+            android:textColor="@android:color/white"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="4dp"/>
+
+        <!-- Tabs dentro do cabeçalho laranja -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tabLayoutCriancas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FFB657"
+            app:tabGravity="fill"
+            app:tabMode="fixed"
+            app:tabIndicatorColor="@android:color/white"
+            app:tabSelectedTextColor="@android:color/white"
+            app:tabTextColor="#FFDDAA"/>
+
+    </LinearLayout>
 
     <!-- Chips de filtro (só na aba "Todas") -->
     <HorizontalScrollView

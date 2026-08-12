@@ -1,6 +1,6 @@
 package aaf.com.br.tefamel.activities
 
-import aaf.com.br.tefamel.beta.R
+import aaf.com.br.tefamel.R
 import aaf.com.br.tefamel.network.LoginService
 import aaf.com.br.tefamel.network.RetrofitClient
 import aaf.com.br.tefamel.network.Util
@@ -9,12 +9,14 @@ import aaf.com.br.tefamel.utils.PreferencesManager
 import aaf.com.br.tefamel.utils.AlunoLoader
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.messaging.FirebaseMessaging
 import org.aaf.escolar.MemberDTO
 import retrofit2.Call
 import retrofit2.Callback
@@ -37,7 +39,6 @@ class LoginActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBarLogin)
 
         val preferencesManager = PreferencesManager(this)
-        preferencesManager.limparDados() // TEMPORARIO: desactivar auto-login para testes
         val id = preferencesManager.recuperarDados("id")
 
         if (id != null) {
@@ -48,6 +49,9 @@ class LoginActivity : AppCompatActivity() {
                     mostrarLoading(false)
                     val member = if (response.isSuccessful) response.body() else null
                     if (member != null) {
+                        AppSingleton.filho1 = null; AppSingleton.filho2 = null
+                        AppSingleton.filho3 = null; AppSingleton.filho4 = null
+                        AppSingleton.filho5 = null; AppSingleton.contratos = null
                         AppSingleton.loggedUser = member
                         navegarAposLogin(member)
                     } else {
@@ -86,6 +90,10 @@ class LoginActivity : AppCompatActivity() {
                     if (response.isSuccessful) {
                         val member = response.body()
                         if (member != null) {
+                            // Limpa dados do utilizador anterior
+                            AppSingleton.filho1 = null; AppSingleton.filho2 = null
+                            AppSingleton.filho3 = null; AppSingleton.filho4 = null
+                            AppSingleton.filho5 = null; AppSingleton.contratos = null
                             AppSingleton.loggedUser = member
                             preferencesManager.salvarDados("usuario", cpf)
                             preferencesManager.salvarDados("senha", password)
@@ -116,14 +124,16 @@ class LoginActivity : AppCompatActivity() {
 
     private fun navegarAposLogin(member: MemberDTO) {
         if (member.tipoMembro == 1 || member.tipoMembro == 9) {
-            startActivity(Intent(this, ListaCriancasActivity::class.java))
+            startActivity(Intent(this, RotaActivity::class.java))
+            finish()
         } else {
             AlunoLoader.carregarAlunos(member) {
                 startActivity(Intent(this, DashboardActivity::class.java))
+                finish()
             }
         }
-        finish()
     }
+
 
     private fun mostrarLoading(show: Boolean) {
         progressBar.visibility = if (show) View.VISIBLE else View.GONE

@@ -44,6 +44,21 @@ public interface LoginService {
             @Body JsonElement body
     );
 
+    // Registar token FCM pelo login — usa EscolarWebService
+    @PUT("EscolarWebService/rest/members/token/by-login")
+    Call<JsonElement> registrarTokenFCMPorLogin(@Body JsonElement body);
+
+    // Carros escolares com motoristas por período
+    @GET("monitoramento-escolar/api/carros/escolar")
+    Call<JsonElement> getCarrosEscolares();
+
+    // Associar motorista a carro num período (guarda no servidor)
+    @PUT("monitoramento-escolar/api/carros/{id}/motorista")
+    Call<JsonElement> setMotoristaEmCarro(
+            @retrofit2.http.Path("id") Long carroId,
+            @retrofit2.http.Query("periodo") String periodo,
+            @retrofit2.http.Query("nome") String nome);
+
     // Editar dados pessoais (telefone + localização da casa)
     @PUT("EscolarWebService/rest/members/{id}/dados")
     Call<JsonElement> atualizarDados(

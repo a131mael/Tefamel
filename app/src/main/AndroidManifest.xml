@@ -3,9 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission
         android:name="android.permission.POST_NOTIFICATIONS"
         android:maxSdkVersion="33" />
@@ -57,6 +59,18 @@
             android:name="aaf.com.br.tefamel.activities.ConfiguracoesActivity"
             android:exported="false"
             android:label="@string/title_activity_configuracoes"
+            android:theme="@style/Theme.Tefamel.Material" />
+
+        <activity
+            android:name="aaf.com.br.tefamel.activities.DadosActivity"
+            android:exported="false"
+            android:label="Meus Dados"
+            android:theme="@style/Theme.Tefamel.Material" />
+
+        <activity
+            android:name="aaf.com.br.tefamel.activities.RotaActivity"
+            android:exported="false"
+            android:label="Minha Rota"
             android:theme="@style/Theme.Tefamel.Material" />
 
         <activity
@@ -114,7 +128,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="aaf.com.br.tefamel.beta.fileprovider"
+            android:authorities="aaf.com.br.tefamel.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

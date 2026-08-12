@@ -1,6 +1,6 @@
 package aaf.com.br.tefamel.adapters
 
-import aaf.com.br.tefamel.beta.databinding.ItemBoletoBinding
+import aaf.com.br.tefamel.databinding.ItemBoletoBinding
 import aaf.com.br.tefamel.activities.FinanceiroActivity
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -13,7 +13,7 @@ import java.util.Locale
 import java.util.Date
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import aaf.com.br.tefamel.beta.R
+import aaf.com.br.tefamel.R
 
 // FUNÇÃO DE EXTENSÃO NECESSÁRIA PARA A COR DO STATUS
 // CORES SUTIS
@@ -113,40 +113,7 @@ class BoletoAdapter(
                 activity.processarBoletoPDF(boleto.id, true)
             }
 
-            // -----------------------------------------------------------------
-            // TRATAMENTO DA AÇÃO PAGAR (Desabilitar/Mudar Texto)
-            // -----------------------------------------------------------------
-
-            val pagarContainer = actionBoletoPagar
-            val pagarIcon = pagarContainer.getChildAt(0) as View
-            val pagarText = pagarContainer.getChildAt(1) as TextView
-
-            if (estaPago) {
-                // Estado: PAGO
-                pagarContainer.alpha = 0.4f
-                pagarContainer.isClickable = false
-                pagarContainer.setOnClickListener(null)
-
-                // CORRIGIDO: Texto para indicar que já está pago
-                pagarText.text = "Pagar"
-                pagarIcon.alpha = 0.4f
-
-            } else {
-                // Estado: A Pagar (A VENCER ou ATRASADO)
-                pagarContainer.alpha = 1.0f
-                pagarContainer.isClickable = true
-
-                // CORRIGIDO: Texto para indicar a AÇÃO a ser tomada
-                pagarText.text = "Pagar"
-                pagarIcon.alpha = 1.0f
-
-                pagarContainer.setOnClickListener {
-                    boleto.linhaDigitavel?.let { linha ->
-                        activity.copiarParaClipboard(linha)
-                    }
-                }
-            }
-            // -----------------------------------------------------------------
+            // Botão Pagar removido temporariamente
         }
     }
     override fun getItemCount(): Int = boletos.size

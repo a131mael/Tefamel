@@ -1,6 +1,7 @@
 package aaf.com.br.tefamel.activities
 
-import aaf.com.br.tefamel.beta.R
+import aaf.com.br.tefamel.R
+import aaf.com.br.tefamel.network.AlunoService
 import aaf.com.br.tefamel.network.ContratoService
 import aaf.com.br.tefamel.network.RetrofitClient
 import aaf.com.br.tefamel.network.Util
@@ -78,7 +79,11 @@ class ConfigurarTrocasActivity : AppCompatActivity() {
     }
 
     private fun carregarCarrosEConfigurar(aluno: AlunoDTO) {
-        service.listarCarros().enqueue(object : Callback<JsonElement> {
+        // Usa endpoint escolar (sem carros de turismo) com nome do motorista
+        val monitorSvc = aaf.com.br.tefamel.network.RetrofitClient
+            .getClient(aaf.com.br.tefamel.network.Util.getMonitorEndPoint())
+            .create(aaf.com.br.tefamel.network.LoginService::class.java)
+        monitorSvc.getCarrosEscolares().enqueue(object : Callback<JsonElement> {
             override fun onResponse(call: Call<JsonElement>, response: Response<JsonElement>) {
                 if (!response.isSuccessful || response.body() == null) {
                     Toast.makeText(this@ConfigurarTrocasActivity,
@@ -86,23 +91,22 @@ class ConfigurarTrocasActivity : AppCompatActivity() {
                     return
                 }
 
-                // Parsear lista de CarroDTO
                 carrosIds.clear(); carrosNomes.clear()
                 carrosIds.add(null); carrosNomes.add("— Nenhum —")
 
-                val body = response.body()!!
-                val array: JsonArray? = when {
-                    body.isJsonArray -> body.asJsonArray
-                    body.isJsonObject && body.asJsonObject.has("@items") ->
-                        body.asJsonObject.getAsJsonArray("@items")
-                    else -> null
-                }
-                array?.forEach { el ->
+                val arr = response.body()!!.takeIf { it.isJsonArray }?.asJsonArray
+                arr?.forEach { el ->
                     try {
-                        val obj = el.asJsonObject
-                        val id   = obj.get("id")?.asLong
-                        val nome = obj.get("nome")?.asString ?: return@forEach
-                        if (id != null) { carrosIds.add(id); carrosNomes.add(nome) }
+                        val obj  = el.asJsonObject
+                        val id   = obj.get("id")?.asLong ?: return@forEach
+                        val nome = obj.get("nome")?.asString?.trim() ?: return@forEach
+                        // Mostra motoristas por período — ex: "Ducato — Hilton/Paulo"
+                        val motManha = obj.get("motorista_manha")?.takeIf { !it.isJsonNull }?.asString
+                        val motMeio  = obj.get("motorista_meiodia")?.takeIf { !it.isJsonNull }?.asString
+                        val motNoite = obj.get("motorista_noite")?.takeIf { !it.isJsonNull }?.asString
+                        val motoristas = listOfNotNull(motManha, motMeio, motNoite).distinct()
+                        carrosIds.add(id)
+                        carrosNomes.add(if (motoristas.isNotEmpty()) "$nome — ${motoristas.joinToString("/")}" else nome)
                     } catch (_: Exception) {}
                 }
 
@@ -113,15 +117,44 @@ class ConfigurarTrocasActivity : AppCompatActivity() {
                        spVolta, spVoltaT1, spVoltaT2, spVoltaT3)
                     .forEach { it.adapter = adapter }
 
-                // Preencher com valores actuais do aluno (vindos pelo AlunoDTO — IDs)
-                // Os IDs de troca não vêm no AlunoDTO ainda, mas deixamos infra pronta
-                // para quando forem adicionados; por agora todos ficam em "Nenhum"
-
-                // Mostrar conteúdo e esconder loading
-                findViewById<View>(R.id.progressTrocas).visibility = View.GONE
-                findViewById<View>(R.id.layoutConteudo).visibility = View.VISIBLE
-
-                configurarBotaoSalvar(aluno)
+                // Carrega trocas actuais do servidor e pré-selecciona os spinners
+                val alunoService2 = RetrofitClient.getClient(Util.getEndPoint()).create(AlunoService::class.java)
+                alunoService2.getTrocasAluno(aluno.id ?: 0L).enqueue(object : Callback<JsonElement> {
+                    override fun onResponse(call: Call<JsonElement>, r: Response<JsonElement>) {
+                        runOnUiThread {
+                            try {
+                                val obj = r.body()?.asJsonObject
+                                if (obj != null) {
+                                    fun preSeleccionar(spinner: Spinner, key: String) {
+                                        val carroId = obj.get(key)?.takeIf { !it.isJsonNull }?.asLong
+                                        if (carroId != null) {
+                                            val idx = carrosIds.indexOf(carroId)
+                                            if (idx >= 0) spinner.setSelection(idx)
+                                        }
+                                    }
+                                    preSeleccionar(spIda,    "idCarroIda")
+                                    preSeleccionar(spIdaT1,  "idCarroIdaTroca1")
+                                    preSeleccionar(spIdaT2,  "idCarroIdaTroca2")
+                                    preSeleccionar(spIdaT3,  "idCarroIdaTroca3")
+                                    preSeleccionar(spVolta,  "idCarroVolta")
+                                    preSeleccionar(spVoltaT1,"idCarroVoltaTroca1")
+                                    preSeleccionar(spVoltaT2,"idCarroVoltaTroca2")
+                                    preSeleccionar(spVoltaT3,"idCarroVoltaTroca3")
+                                }
+                            } catch (_: Exception) {}
+                            findViewById<View>(R.id.progressTrocas).visibility = View.GONE
+                            findViewById<View>(R.id.layoutConteudo).visibility = View.VISIBLE
+                            configurarBotaoSalvar(aluno)
+                        }
+                    }
+                    override fun onFailure(call: Call<JsonElement>, t: Throwable) {
+                        runOnUiThread {
+                            findViewById<View>(R.id.progressTrocas).visibility = View.GONE
+                            findViewById<View>(R.id.layoutConteudo).visibility = View.VISIBLE
+                            configurarBotaoSalvar(aluno)
+                        }
+                    }
+                })
             }
 
             override fun onFailure(call: Call<JsonElement>, t: Throwable) {

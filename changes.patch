@@ -1,0 +1,53 @@
+diff --git a/app/src/main/java/aaf/com/br/tefamel/activities/ConfiguracoesActivity.kt b/app/src/main/java/aaf/com/br/tefamel/activities/ConfiguracoesActivity.kt
+index 1db4e59..234d5cf 100644
+--- a/app/src/main/java/aaf/com/br/tefamel/activities/ConfiguracoesActivity.kt
++++ b/app/src/main/java/aaf/com/br/tefamel/activities/ConfiguracoesActivity.kt
+@@ -49,7 +49,12 @@ class ConfiguracoesActivity : AppCompatActivity() {
+         bottomNav.setOnItemSelectedListener { item ->
+             when (item.itemId) {
+                 R.id.navigation_financeiro -> {
+-                    startActivity(Intent(this, FinanceiroActivity::class.java))
++                    val destino = if (AppSingleton.loggedUser.tipoMembro == 3) {
++                        FinanceiroActivity::class.java
++                    } else {
++                        ListaCriancasActivity::class.java
++                    }
++                    startActivity(Intent(this, destino))
+                     true
+                 }
+                 R.id.navigation_localizacao -> {
+diff --git a/app/src/main/java/aaf/com/br/tefamel/activities/DashboardActivity.kt b/app/src/main/java/aaf/com/br/tefamel/activities/DashboardActivity.kt
+index b3c1068..80d671c 100644
+--- a/app/src/main/java/aaf/com/br/tefamel/activities/DashboardActivity.kt
++++ b/app/src/main/java/aaf/com/br/tefamel/activities/DashboardActivity.kt
+@@ -61,7 +61,12 @@ class DashboardActivity : AppCompatActivity() {
+                     true
+                 }
+                 R.id.navigation_financeiro -> {
+-                    startActivity(Intent(this, FinanceiroActivity::class.java))
++                    val destino = if (AppSingleton.loggedUser.tipoMembro == 3) {
++                        FinanceiroActivity::class.java
++                    } else {
++                        ListaCriancasActivity::class.java
++                    }
++                    startActivity(Intent(this, destino))
+                     true
+                 }
+                 R.id.navigation_recados -> {
+diff --git a/app/src/main/java/aaf/com/br/tefamel/activities/FinanceiroActivity.kt b/app/src/main/java/aaf/com/br/tefamel/activities/FinanceiroActivity.kt
+index 4b68b00..287a437 100644
+--- a/app/src/main/java/aaf/com/br/tefamel/activities/FinanceiroActivity.kt
++++ b/app/src/main/java/aaf/com/br/tefamel/activities/FinanceiroActivity.kt
+@@ -55,6 +55,13 @@ class FinanceiroActivity : AppCompatActivity() {
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
++
++        if (AppSingleton.loggedUser?.tipoMembro != 3) {
++            startActivity(Intent(this, ListaCriancasActivity::class.java))
++            finish()
++            return
++        }
++
+         binding = ActivityFinanceiroBinding.inflate(layoutInflater)
+         setContentView(binding.root)

@@ -12,7 +12,7 @@ import com.google.android.gms.location.GeofencingEvent;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.OnFailureListener;
-import aaf.com.br.tefamel.beta.R;
+import aaf.com.br.tefamel.R;
 
 public class GeofenceBroadcastReceiver extends BroadcastReceiver {
     @Override

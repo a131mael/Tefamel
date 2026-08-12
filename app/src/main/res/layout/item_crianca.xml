@@ -1,94 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
+    android:layout_marginHorizontal="8dp"
+    android:layout_marginVertical="3dp"
     app:cardCornerRadius="8dp"
-    app:cardElevation="3dp">
+    app:cardElevation="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="14dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp">
 
-        <!-- Linha superior: nome + botões de contacto -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_weight="1"
+            <TextView
+                android:id="@+id/txtNomeCrianca"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/black"
+                android:maxLines="1"
+                android:ellipsize="end"/>
 
-                <!-- Nome -->
-                <TextView
-                    android:id="@+id/txtNomeCrianca"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Nome da Criança"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/black" />
-
-                <!-- Escola -->
-                <TextView
-                    android:id="@+id/txtEscolaCrianca"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Escola"
-                    android:textSize="14sp"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#555555" />
-
-            </LinearLayout>
-
-            <!-- Botões de contacto rápido (apenas motorista/monitor) -->
             <LinearLayout
-                android:id="@+id/layoutBotoesContato"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:visibility="gone">
+                android:layout_marginTop="2dp">
 
-                <ImageButton
-                    android:id="@+id/btnLigar"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@android:drawable/sym_action_call"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Ligar"
-                    android:tint="#2196F3"
-                    android:layout_marginEnd="4dp"/>
+                <TextView
+                    android:id="@+id/txtEscolaCrianca"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="#666666"
+                    android:maxLines="1"
+                    android:ellipsize="end"/>
 
-                <ImageButton
-                    android:id="@+id/btnWhatsApp"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_whatsapp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="WhatsApp"
-                    android:tint="#25D366"/>
+                <TextView
+                    android:id="@+id/txtPeriodoCrianca"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="11sp"
+                    android:textColor="#FFB657"
+                    android:textStyle="bold"
+                    android:layout_marginStart="8dp"/>
 
             </LinearLayout>
+        </LinearLayout>
+
+        <!-- Botão "Pegar para mim" (só em Todas) -->
+        <Button
+            android:id="@+id/btnPegarParaMim"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="+ Pegar"
+            android:textSize="11sp"
+            android:textColor="@android:color/white"
+            android:backgroundTint="#FFB657"
+            android:visibility="gone"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_marginStart="6dp"/>
+
+        <!-- Botões contacto rápido (motorista/monitor) -->
+        <LinearLayout
+            android:id="@+id/layoutBotoesContato"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginStart="8dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btnLigar"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_tab_mapa"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Ligar"
+                android:padding="4dp"
+                android:tint="#4CAF50"/>
+
+            <ImageButton
+                android:id="@+id/btnWhatsApp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_whatsapp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="WhatsApp"
+                android:padding="4dp"
+                android:layout_marginStart="4dp"/>
 
         </LinearLayout>
 
-        <!-- Período -->
-        <TextView
-            android:id="@+id/txtPeriodoCrianca"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Manhã"
-            android:textSize="12sp"
-            android:padding="4dp"
-            android:layout_marginTop="8dp"
-            android:background="#E3F2FD"
-            android:textColor="#1565C0" />
-
     </LinearLayout>
+
 </androidx.cardview.widget.CardView>

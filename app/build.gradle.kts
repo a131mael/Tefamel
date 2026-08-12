@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "aaf.com.br.tefamel.beta"
+    namespace = "aaf.com.br.tefamel"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "aaf.com.br.tefamel.beta"
+        applicationId = "br.com.tefamel.escolar"
         minSdk = 22
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.6"
+        versionCode = 7
+        versionName = "1.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -21,9 +21,19 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("C:\\Users\\a131m\\Desktop\\chaveAndroidTEFAMEL.jks")
+            storePassword = System.getenv("TEFAMEL_STORE_PASS") ?: ""
+            keyAlias = "key0"
+            keyPassword = System.getenv("TEFAMEL_KEY_PASS") ?: ""
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

@@ -1,6 +1,6 @@
 package aaf.com.br.tefamel.activities
 
-import aaf.com.br.tefamel.beta.R
+import aaf.com.br.tefamel.R
 import aaf.com.br.tefamel.network.ContratoService
 import aaf.com.br.tefamel.network.RetrofitClient
 import aaf.com.br.tefamel.network.Util

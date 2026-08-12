@@ -21,6 +21,8 @@ public class PDFManager {
     public static void baixarBoletoPDF(Context context, ContratoService service, Long idBoleto, String nomeArquivo) {
         service.getBoletoPDF(idBoleto).enqueue(new Callback<ResponseBody>() {
             @Override
+
+
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     try {

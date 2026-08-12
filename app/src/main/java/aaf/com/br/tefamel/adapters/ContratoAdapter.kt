@@ -1,6 +1,6 @@
 package aaf.com.br.tefamel.adapters
 
-import aaf.com.br.tefamel.beta.databinding.ItemContratoBinding
+import aaf.com.br.tefamel.databinding.ItemContratoBinding
 import aaf.com.br.tefamel.activities.FinanceiroActivity
 import android.content.Context
 import android.view.LayoutInflater
@@ -55,7 +55,6 @@ class ContratoAdapter(
                 View.GONE
             }
 
-            // NOVO: AÇÕES DE DOWNLOAD E COMPARTILHAMENTO DO CONTRATO
             val financeiroActivity = context as FinanceiroActivity
 
             actionContratoDownload.setOnClickListener {

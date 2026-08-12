@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Credenciais — nunca commitar
+service_account.json
+email-assistant-497518-19e0694ccc5c.json
+*.pem
+*.p12
+*.keystore
+*.jks

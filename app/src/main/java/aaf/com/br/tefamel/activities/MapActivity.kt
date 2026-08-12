@@ -1,6 +1,6 @@
 package aaf.com.br.tefamel.activities
 
-import aaf.com.br.tefamel.beta.R
+import aaf.com.br.tefamel.R
 import aaf.com.br.tefamel.models.Carro
 import aaf.com.br.tefamel.models.Coordenada
 import aaf.com.br.tefamel.network.AuthResponse
@@ -59,6 +59,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
     private var handler: Handler? = null
     private var locationUpdater: Runnable? = null
     private val vehicleMarkers = HashMap<String, Marker?>()
+    private var tvMapStatus: android.widget.TextView? = null
 
     private val latitude = -27.6457
     private val longitude = -48.6692
@@ -105,6 +106,9 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
     }
 
     private fun inicializarMapa(savedInstanceState: Bundle?) {
+        tvMapStatus = findViewById(R.id.tvMapStatus)
+        mostrarStatusMapa("A carregar localização da van...")
+
         try {
             carro1 = criarCarro().apply { vehicleId = 11153984L }
         } catch (e: Exception) {
@@ -143,6 +147,17 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         }
     }
 
+    private fun mostrarStatusMapa(msg: String) {
+        runOnUiThread {
+            tvMapStatus?.text = msg
+            tvMapStatus?.visibility = android.view.View.VISIBLE
+        }
+    }
+
+    private fun esconderStatusMapa() {
+        runOnUiThread { tvMapStatus?.visibility = android.view.View.GONE }
+    }
+
     private fun mostrarErro(mensagem: String) {
         Log.e("MapActivity", "ERRO: $mensagem")
         android.app.AlertDialog.Builder(this)
@@ -158,10 +173,69 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         mMap!!.mapType = GoogleMap.MAP_TYPE_NORMAL
         mMap!!.setMapStyle(null)
 
-
         val initialLocation = LatLng(latitude, longitude)
         mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(initialLocation, 12f))
+
+        adicionarPinsEscolas()
         startLocationUpdates()
+    }
+
+    private fun adicionarPinsEscolas() {
+        // Coordenadas directamente do EscolaEnum — todas as escolas de Palhoça
+        // Coordenadas verificadas via geocoding (Google Maps API) + EscolaEnum
+        val escolas = listOf(
+            Triple("Adonai",             -27.6571476, -48.6894718), // R. Manoel Joaquim Souza 97 ✓
+            Triple("Venceslau Bueno",    -27.6474254, -48.6689506), // EscolaEnum ✓
+            Triple("Dom Jaime",          -27.6552598, -48.6825776), // EscolaEnum ✓
+            Triple("Interação",          -27.6551332, -48.6814714), // EscolaEnum - Bela Vista
+            Triple("Prof. Guilherme",    -27.6569484, -48.6958008), // EscolaEnum (Bela Vista)
+            Triple("Elite (Roda Pião)",   -27.6495875, -48.6704877), // R. Emeline M. Scheidt, Centro - perto do Cartório Margarida ✓
+            Triple("Elcana",             -27.6596090, -48.6747350), // R. Jacob Weingartner 4438 ✓
+            Triple("Elcaninha",          -27.6565844, -48.6733636), // EscolaEnum (junto Elcana)
+            Triple("Cema",               -27.6451929, -48.6683470), // geocode ✓
+            Triple("CETEK",              -27.6676776, -48.6762042), // geocode ✓
+            Triple("Colegio Militar",    -27.6505200, -48.7025300), // geocode ✓
+            Triple("Crescer e Aprender", -27.6416294, -48.6642096), // EscolaEnum ✓
+            Triple("KERIGMA",            -27.6557558, -48.6725352), // geocode ✓
+            Triple("Porta do Céu",       -27.6569146, -48.6703713), // EscolaEnum
+            Triple("Educare",            -27.6545955, -48.6727408), // EscolaEnum
+            Triple("Ivo Silveira",       -27.6465597, -48.6683870), // geocode ✓
+            Triple("Future Kids",        -27.6448012, -48.6695379), // geocode ✓
+            Triple("Zilar Rosar",        -27.6770891, -48.6824630), // geocode ✓
+            Triple("Vivência",           -27.6706689, -48.6834241), // geocode ✓
+            Triple("Reinaldo W.",        -27.6643061, -48.6597548), // EscolaEnum ✓
+            Triple("Mundo Encantado",    -27.6576875, -48.6896875), // Plus Code 88R6+W4 Bela Vista ✓
+            Triple("Vale Encantado",     -27.6472366, -48.7088206), // EscolaEnum
+            Triple("João Silveira",      -27.6411215, -48.6789533), // EscolaEnum
+            Triple("Evandra Sueli",      -27.6613160, -48.6673215), // EscolaEnum
+            Triple("Projeto Esperança",  -27.7019953, -48.6840167)  // EscolaEnum (Guarda)
+        )
+
+        // Cria ícone de escola a partir do drawable
+        val escolaIcon = try {
+            val drawable = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_escola_marker)
+            if (drawable != null) {
+                val bmp = android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888)
+                val canvas = android.graphics.Canvas(bmp)
+                drawable.setBounds(0, 0, 64, 64)
+                drawable.draw(canvas)
+                BitmapDescriptorFactory.fromBitmap(bmp)
+            } else BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE)
+        } catch (_: Exception) {
+            BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE)
+        }
+
+        escolas.forEach { (nome, lat, lon) ->
+            try {
+                mMap?.addMarker(
+                    MarkerOptions()
+                        .position(LatLng(lat, lon))
+                        .title("🏫 $nome")
+                        .icon(escolaIcon)
+                        .anchor(0.5f, 1.0f)
+                )
+            } catch (_: Exception) {}
+        }
     }
 
     private fun startLocationUpdates() {
@@ -191,10 +265,10 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
 
             // Se o NOVO período for NULL (saímos do horário de rota)
             if (currentPeriodKey == null) {
-                Log.d("MapActivity", "SAÍDA DO PERÍODO DE ROTAS (${lastCheckedPeriod} -> NULL). LIMPEZA DO CARRO.")
-                carro.resetEstadoRota() // Limpa o estado e o mapa visualmente
-                mMap?.clear() // Limpeza total do mapa (se houver outros elementos não ligados ao carro)
-                return // 🛑 Interrompe se estiver fora do horário.
+                carro.resetEstadoRota()
+                mMap?.clear()
+                mostrarStatusMapa("Fora do horário de rota. A van não está em circulação agora.")
+                return
             }
 
             // Se o período MUDOU (ex: MANHA -> TARDE), LIMPA TUDO.
@@ -207,7 +281,7 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         // --- 2. VERIFICAÇÃO FINAL PARA BUSCA ---
 
         if (currentPeriodKey == null) {
-            Log.e("MapActivity", "currentPeriodKey é nulo, busca interrompida.")
+            mostrarStatusMapa("Fora do horário de rota. A van não está em circulação agora.")
             return
         }
 
@@ -241,8 +315,9 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
                     ) {
                         if (response.isSuccessful && response.body() != null) {
                             Log.d("MapActivity", "API OK (onResponse). Tamanho: ${response.body()?.size ?: 0}")
-                            // Passa o carro e os dados
                             CoroutineScope(Dispatchers.Main).launch {
+                                if (!response.body().isNullOrEmpty()) esconderStatusMapa()
+                                else mostrarStatusMapa("A aguardar dados da van...")
                                 updateMarkers(carro, response.body())
                             }
                         } else {
@@ -510,7 +585,9 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
                 val sortedCoordenadas = coordenadasHistorico.sortedBy { it.data }
                 // Atualiza a lista antiga (localizacoes) para compatibilidade, se necessário
                 carro.localizacoes = sortedCoordenadas
-                carro.nomeNoMapa = "Hilton"
+                val nome = AppSingleton.nomeVan ?: "Van Escolar"
+                carro.nomeNoMapa = nome
+                carro.marker.icon(criarIconeComNome(nome))
 
                 val lastLocation = sortedCoordenadas.last()
                 val latLng = LatLng(lastLocation.lat, lastLocation.lon)
@@ -645,30 +722,23 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
         }
     }
 
-    private fun sendTokenToServer(token: String?, latLan : LatLng) {
-        if (token != null) {
-            val service = RetrofitClient.getClient(Util.getEndPoint()).create(LoginService::class.java)
-
-            AppSingleton.loggedUser.tokenFCM = token;
-            AppSingleton.loggedUser.latitude = latLan.latitude;
-            AppSingleton.loggedUser.longitude = latLan.longitude;
-
-            service.sendDeviceToken(AppSingleton.loggedUser).enqueue(object : Callback<Void> {
-                override fun onResponse(call: Call<Void>, response: Response<Void>) {
-                    if (response.isSuccessful) {
-                        Log.d("MapActivity", "Token enviado com sucesso!")
-                    } else {
-                        Log.e("MapActivity", "Erro ao enviar o token: ${response.code()}")
-                    }
-                }
-
-                override fun onFailure(call: Call<Void>, t: Throwable) {
-                    Log.e("MapActivity", "Falha na chamada para enviar token: ${t.message}")
-                }
-            })
-        } else {
-            Log.e("MapActivity", "Token do dispositivo está nulo.")
+    private fun sendTokenToServer(token: String?, latLan: LatLng) {
+        if (token == null) return
+        val user = AppSingleton.loggedUser ?: return
+        val body = com.google.gson.JsonObject().apply {
+            addProperty("tokenFCM", token)
+            addProperty("latitude", latLan.latitude)
+            addProperty("longitude", latLan.longitude)
         }
+        val service = RetrofitClient.getClient(Util.getEndPoint()).create(LoginService::class.java)
+        service.atualizarToken(user.id, body).enqueue(object : Callback<com.google.gson.JsonElement> {
+            override fun onResponse(call: Call<com.google.gson.JsonElement>, response: Response<com.google.gson.JsonElement>) {
+                Log.d("MapActivity", "Token+localização enviados: ${response.code()}")
+            }
+            override fun onFailure(call: Call<com.google.gson.JsonElement>, t: Throwable) {
+                Log.e("MapActivity", "Falha ao enviar token: ${t.message}")
+            }
+        })
     }
 
 
@@ -774,14 +844,32 @@ class MapActivity : FragmentActivity(), OnMapReadyCallback {
     private fun criarCarro(): Carro {
         val carro = Carro()
         val mrko = MarkerOptions()
-        mrko.title(carro.nomeNoMapa)
         carro.isAtivo = true
-        val drawable = ResourcesCompat.getDrawable(resources, R.drawable.onibus1, null)
-        val b1 = (drawable as BitmapDrawable).bitmap
-        val smallMarker1 = Bitmap.createScaledBitmap(b1, 125, 52, false)
-        mrko.icon(BitmapDescriptorFactory.fromBitmap(smallMarker1))
+        carro.nomeNoMapa = "Hilton"
+        mrko.title("Hilton")
+        // Ícone definido em adicionarMarcador, após o mapa estar pronto
         carro.marker = mrko
         return carro
+    }
+
+    private fun criarIconeComNome(nome: String): BitmapDescriptor {
+        return try {
+            val drawable = ResourcesCompat.getDrawable(resources, R.drawable.onibus1, null)
+            val bmp = Bitmap.createScaledBitmap((drawable as BitmapDrawable).bitmap, 125, 52, false)
+                .copy(Bitmap.Config.ARGB_8888, true)
+            val canvas = Canvas(bmp)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = 18f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                textAlign = Paint.Align.CENTER
+                setShadowLayer(3f, 1f, 1f, Color.BLACK)
+            }
+            canvas.drawText(nome, bmp.width / 2f, bmp.height / 2f + 6f, paint)
+            BitmapDescriptorFactory.fromBitmap(bmp)
+        } catch (e: Exception) {
+            BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)
+        }
     }
 
     private fun fetchAuthToken(callback: (String?) -> Unit) {

@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
+    <cache-path
+        name="cache_interno"
+        path="." />
+    <files-path
+        name="files_interno"
+        path="." />
     <external-cache-path
-        name="documentos_temp"
+        name="cache_externo"
+        path="." />
+    <external-files-path
+        name="files_externo"
         path="." />
 </paths>

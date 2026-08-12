@@ -12,12 +12,14 @@
     </style>-->
 
     <style name="Theme.Tefamel.Material" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <!-- Personalizações do seu app -->
         <item name="colorPrimary">@color/orange_candy</item>
         <item name="colorPrimaryVariant">@color/orange_candy_light</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/gray_light</item>
         <item name="colorOnSecondary">@color/black</item>
+        <!-- Barra de estado da cor do app -->
+        <item name="android:statusBarColor">@color/orange_candy</item>
+        <item name="android:windowTranslucentStatus">false</item>
     </style>
 
 

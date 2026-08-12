@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginHorizontal="8dp" android:layout_marginVertical="3dp"
+    app:cardCornerRadius="8dp" app:cardElevation="3dp"
+    app:cardBackgroundColor="#FCE4EC">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="12dp">
+
+        <!-- Cabeçalho: ícone + nome + drag + remover -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+
+            <TextView android:layout_width="30dp" android:layout_height="30dp"
+                android:gravity="center" android:textSize="16sp" android:text="🔄"
+                android:background="@drawable/rounded_whatsapp_button"
+                android:backgroundTint="#E91E63"/>
+
+            <TextView android:id="@+id/tvNomeCarroTroca"
+                android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:textSize="13sp"
+                android:textStyle="bold" android:textColor="#000000"
+                android:layout_marginStart="8dp" android:maxLines="2"/>
+
+            <ImageButton android:id="@+id/btnRemoverTroca"
+                android:layout_width="28dp" android:layout_height="28dp"
+                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="4dp" android:contentDescription="Remover"/>
+
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView android:id="@+id/btnTrocaCima"
+                    android:layout_width="28dp" android:layout_height="22dp"
+                    android:gravity="center" android:text="▲" android:textSize="14sp"
+                    android:textColor="#E91E63" android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true" android:focusable="true"/>
+                <TextView android:id="@+id/btnTrocaBaixo"
+                    android:layout_width="28dp" android:layout_height="22dp"
+                    android:gravity="center" android:text="▼" android:textSize="14sp"
+                    android:textColor="#E91E63" android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true" android:focusable="true"/>
+            </LinearLayout>
+            <ImageView android:id="@+id/ivDragHandleTroca"
+                android:layout_width="28dp" android:layout_height="28dp"
+                android:src="@drawable/ic_drag_handle" android:padding="5dp"
+                android:contentDescription="Arrastar"/>
+        </LinearLayout>
+
+        <!-- Botão Editar em linha separada — sempre visível -->
+        <Button android:id="@+id/btnEditarTroca"
+            android:layout_width="match_parent" android:layout_height="32dp"
+            android:text="✏️ Definir quem entra e sai nesta troca"
+            android:textSize="12sp" android:textColor="#E91E63"
+            android:layout_marginTop="6dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+
+        <!-- Duas colunas: Sai | Entra -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="8dp">
+
+            <!-- Sai -->
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:background="#FFEBEE" android:padding="8dp"
+                android:layout_marginEnd="4dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="❌ Sai" android:textSize="12sp" android:textStyle="bold"
+                    android:textColor="#C62828" android:layout_marginBottom="4dp"/>
+                <TextView android:id="@+id/tvSaemTroca"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="11sp" android:textColor="#555555"
+                    android:text="(nenhum)"/>
+            </LinearLayout>
+
+            <!-- Entra -->
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:background="#E8F5E9" android:padding="8dp"
+                android:layout_marginStart="4dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="✅ Entra" android:textSize="12sp" android:textStyle="bold"
+                    android:textColor="#2E7D32" android:layout_marginBottom="4dp"/>
+                <TextView android:id="@+id/tvEntramTroca"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="11sp" android:textColor="#555555"
+                    android:text="(nenhum)"/>
+            </LinearLayout>
+
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

@@ -49,9 +49,8 @@ object AlunoLoader {
                             if (response.isSuccessful && response.body() != null) {
                                 try {
                                     val json = response.body()!!
-                                    val aluno = Gson().fromJson(json, AlunoDTO::class.java)
+                                    val aluno = parsearAlunoDTO(json)
 
-                                    // Seta no AppSingleton
                                     when (campo) {
                                         "filho1" -> AppSingleton.filho1 = aluno
                                         "filho2" -> AppSingleton.filho2 = aluno
@@ -87,5 +86,47 @@ object AlunoLoader {
                 }
             }
         }
+    }
+
+    fun parsearAlunoDTO(json: com.google.gson.JsonElement): AlunoDTO? {
+        return try {
+            val obj = json.asJsonObject
+            val dto = AlunoDTO()
+            fun str(k: String) = if (obj.has(k) && !obj.get(k).isJsonNull) obj.get(k).asString else null
+            fun long(k: String) = if (obj.has(k) && !obj.get(k).isJsonNull) obj.get(k).asLong else null
+            dto.id = long("id"); dto.nomeAluno = str("nomeAluno"); dto.periodo = str("periodo")
+            dto.serie = str("serie"); dto.enderecoAluno = str("enderecoAluno")
+            if (obj.has("escola")) {
+                val el = obj.get("escola")
+                if (!el.isJsonNull) {
+                    val eo = if (el.isJsonObject) el.asJsonObject else null
+                    // json-io serializa enums como objecto com "java.lang.Enum.name" (nome do enum)
+                    // e "name" (o valor do construtor, ex: "Adonai")
+                    val enumKey  = eo?.takeIf { it.has("java.lang.Enum.name") }
+                        ?.get("java.lang.Enum.name")?.takeIf { !it.isJsonNull }?.asString
+                    val nameLeg  = eo?.takeIf { it.has("name") }
+                        ?.get("name")?.takeIf { !it.isJsonNull }?.asString
+                    val strValue = if (el.isJsonPrimitive) el.asString else null
+
+                    // Tenta em ordem: enum name, nome legível, string directa
+                    dto.escola = enumKey?.let {
+                        try { org.aaf.escolar.enums.EscolaEnum.valueOf(it) } catch (_: Exception) { null }
+                    } ?: nameLeg?.let {
+                        try { org.aaf.escolar.enums.EscolaEnum.fromName(it) } catch (_: Exception) {
+                            org.aaf.escolar.enums.EscolaEnum.values().firstOrNull { e -> e.getName().equals(it, ignoreCase = true) || e.name.equals(it, ignoreCase = true) }
+                        }
+                    } ?: strValue?.let {
+                        try { org.aaf.escolar.enums.EscolaEnum.valueOf(it) } catch (_: Exception) {
+                            try { org.aaf.escolar.enums.EscolaEnum.fromName(it) } catch (_: Exception) { null }
+                        }
+                    }
+                }
+            }
+            dto.contatoNome1 = str("contatoNome1"); dto.contatoTelefone1 = str("contatoTelefone1")
+            dto.contatoNome2 = str("contatoNome2"); dto.contatoTelefone2 = str("contatoTelefone2")
+            dto.contatoNome3 = str("contatoNome3"); dto.contatoTelefone3 = str("contatoTelefone3")
+            dto.contatoEmail1 = str("contatoEmail1")
+            dto
+        } catch (e: Exception) { Log.e("AlunoLoader", "parse error: ${e.message}"); null }
     }
 }

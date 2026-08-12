@@ -1,7 +1,8 @@
 package aaf.com.br.tefamel.activities
 
-import aaf.com.br.tefamel.beta.R
+import aaf.com.br.tefamel.R
 import aaf.com.br.tefamel.utils.AppSingleton
+import aaf.com.br.tefamel.utils.FcmTokenHelper
 import aaf.com.br.tefamel.worker.GeofenceService
 import android.Manifest
 import android.app.Activity
@@ -36,6 +37,7 @@ class DashboardActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_dashboard)
+        FcmTokenHelper.registrar(this)
         createNotificationChannel()
 
         // Permissão de notificações para Android 13+
@@ -47,32 +49,12 @@ class DashboardActivity : AppCompatActivity() {
 
         val bottomNavigationView = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
 
-        // --- LÓGICA DE VISIBILIDADE DO MENU ---
-        // Verificamos o tipo do usuário. Se for comum (ex: 4), escondemos o item de crianças
-        val tipoUsuario = AppSingleton.loggedUser.tipoMembro
-        if (tipoUsuario == 4) { // AJUSTE: Troque o 4 pelo ID do seu usuário comum
-            bottomNavigationView.menu.findItem(R.id.nav_criancas).isVisible = false
-        }
-
         bottomNavigationView.setOnItemSelectedListener { item: MenuItem ->
             when (item.itemId) {
-                R.id.navigation_localizacao -> {
-                    startActivity(Intent(this, MapActivity::class.java))
-                    true
-                }
-                R.id.navigation_financeiro -> {
-                    startActivity(Intent(this, FinanceiroActivity::class.java))
-                    true
-                }
-                R.id.navigation_recados -> {
-                    startActivity(Intent(this, ConfiguracoesActivity::class.java))
-                    true
-                }
-                R.id.nav_criancas -> {
-                    // Abre a nova tela de listagem de crianças
-                    startActivity(Intent(this, ListaCriancasActivity::class.java))
-                    true
-                }
+                R.id.navigation_localizacao -> { startActivity(Intent(this, MapActivity::class.java)); true }
+                R.id.navigation_financeiro  -> { startActivity(Intent(this, FinanceiroActivity::class.java)); true }
+                R.id.navigation_recados     -> { startActivity(Intent(this, ConfiguracoesActivity::class.java)); true }
+                R.id.nav_criancas           -> { startActivity(Intent(this, DadosActivity::class.java)); true }
                 else -> false
             }
         }
@@ -147,8 +129,8 @@ class DashboardActivity : AppCompatActivity() {
 
             val name: CharSequence = "tefamel"
             val description = "Canal de notificações padrão"
-            val importance = NotificationManager.IMPORTANCE_DEFAULT
-            val soundUri = Uri.parse("android.resource://${packageName}/raw/chegando")
+            val importance = NotificationManager.IMPORTANCE_HIGH
+            val soundUri = Uri.parse("android.resource://${packageName}/raw/chegandomp3")
             val audioAttributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)

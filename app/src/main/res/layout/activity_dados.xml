@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/fundo_sem_logo">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFB657"
+        android:theme="@style/ThemeOverlay.AppCompat.Light">
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbarDados"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="Minha Conta"
+            app:titleTextColor="@android:color/white"
+            app:contentInsetStart="16dp"/>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        android:paddingBottom="90dp">
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!-- MEUS DADOS -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Meus Dados" android:textStyle="bold"
+                android:textSize="16sp" android:textColor="#FFB657" android:layout_marginBottom="8dp"/>
+
+            <TextView android:id="@+id/txtNomeResponsavel"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="15sp" android:textColor="@android:color/black" android:textStyle="bold"
+                android:layout_marginBottom="4dp"/>
+
+            <TextView android:id="@+id/txtCpfResponsavel"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="13sp" android:textColor="#888888" android:layout_marginBottom="12dp"/>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_marginBottom="8dp" android:hint="Telefone principal">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editTelefoneResp"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="phone" android:textSize="14sp"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_marginBottom="8dp" android:hint="Telefone 2 (opcional)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editTelefone2Resp"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="phone" android:textSize="14sp"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_marginBottom="8dp" android:hint="Telefone 3 (opcional)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editTelefone3Resp"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="phone" android:textSize="14sp"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_marginBottom="8dp" android:hint="E-mail">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editEmailResp"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="textEmailAddress" android:textSize="14sp"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <Button android:id="@+id/btnSalvarResp"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Guardar dados" android:backgroundTint="#FFB657"
+                android:textColor="@android:color/white"
+                android:layout_marginBottom="16dp"
+                style="@style/Widget.MaterialComponents.Button"/>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="#DDDDDD" android:layout_marginBottom="16dp"/>
+
+            <!-- CONTACTOS DE EMERGÊNCIA -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Contactos de Emergência" android:textStyle="bold"
+                android:textSize="16sp" android:textColor="#FFB657" android:layout_marginBottom="8dp"/>
+
+            <!-- Contacto 1 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginBottom="8dp">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp" android:layout_weight="0.45" android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_marginEnd="6dp" android:hint="Nome (ex: Pai)">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editContato1Nome"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:inputType="textCapWords" android:textSize="13sp"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp" android:layout_weight="0.55" android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:hint="Telefone">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editContato1Tel"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:inputType="phone" android:textSize="13sp"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <!-- Contacto 2 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginBottom="8dp">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp" android:layout_weight="0.45" android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_marginEnd="6dp" android:hint="Nome (ex: Mãe)">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editContato2Nome"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:inputType="textCapWords" android:textSize="13sp"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp" android:layout_weight="0.55" android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:hint="Telefone">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editContato2Tel"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:inputType="phone" android:textSize="13sp"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <!-- Contacto 3 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginBottom="12dp">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp" android:layout_weight="0.45" android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_marginEnd="6dp" android:hint="Nome (ex: Avó)">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editContato3Nome"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:inputType="textCapWords" android:textSize="13sp"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp" android:layout_weight="0.55" android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:hint="Telefone">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editContato3Tel"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:inputType="phone" android:textSize="13sp"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <Button android:id="@+id/btnSalvarContatos"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Guardar contactos" android:backgroundTint="#FFB657"
+                android:textColor="@android:color/white"
+                android:layout_marginBottom="16dp"
+                style="@style/Widget.MaterialComponents.Button"/>
+
+            <!-- Alterar senha -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginBottom="8dp">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_marginEnd="8dp" android:hint="Nova senha">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editNovaSenha"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:inputType="textPassword" android:textSize="14sp"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <Button android:id="@+id/btnAlterarSenha"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Alterar"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="#DDDDDD" android:layout_marginBottom="16dp"/>
+
+            <!-- ENDEREÇOS DE EMBARQUE -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Endereços de Embarque" android:textStyle="bold"
+                android:textSize="16sp" android:textColor="#FFB657" android:layout_marginBottom="8dp"/>
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Ponto 1 — Principal (casa)" android:textSize="12sp"
+                android:textColor="#888888" android:layout_marginBottom="4dp"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="12dp">
+                <TextView android:id="@+id/txtMinhaLocalizacao"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="Não definida" android:textSize="13sp" android:textColor="#666666"/>
+                <Button android:id="@+id/btnDefinirLocalizacao"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="📍 Enviar" android:textSize="12sp"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_marginStart="8dp"/>
+            </LinearLayout>
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Ponto 2 — Alternativo (babá, avó, etc.)" android:textSize="12sp"
+                android:textColor="#888888" android:layout_marginBottom="4dp"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
+                <TextView android:id="@+id/txtLocalizacaoAlt"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="Não definida" android:textSize="13sp" android:textColor="#666666"/>
+                <Button android:id="@+id/btnDefinirLocalizacaoAlt"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="📍 Enviar" android:textSize="12sp"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_marginStart="8dp"/>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="#DDDDDD" android:layout_marginBottom="16dp"/>
+
+            <!-- DISTÂNCIAS DE NOTIFICAÇÃO -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Alertas de Proximidade" android:textStyle="bold"
+                android:textSize="16sp" android:textColor="#FFB657" android:layout_marginBottom="4dp"/>
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Escolhe até 3 distâncias para seres notificado quando a van se aproximar."
+                android:textSize="12sp" android:textColor="#888888" android:layout_marginBottom="12dp"/>
+
+            <!-- Distância 1 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content"
+                    android:text="Alerta 1:" android:textSize="14sp" android:textColor="#333333"/>
+                <Spinner android:id="@+id/spinnerDist1"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"/>
+            </LinearLayout>
+
+            <!-- Distância 2 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content"
+                    android:text="Alerta 2:" android:textSize="14sp" android:textColor="#333333"/>
+                <Spinner android:id="@+id/spinnerDist2"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"/>
+            </LinearLayout>
+
+            <!-- Distância 3 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="12dp">
+                <TextView android:layout_width="80dp" android:layout_height="wrap_content"
+                    android:text="Alerta 3:" android:textSize="14sp" android:textColor="#333333"/>
+                <Spinner android:id="@+id/spinnerDist3"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+                    android:background="@android:drawable/btn_dropdown"/>
+            </LinearLayout>
+
+            <Button android:id="@+id/btnSalvarDistancias"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Guardar alertas" android:backgroundTint="#FFB657"
+                android:textColor="@android:color/white"
+                android:layout_marginBottom="16dp"
+                style="@style/Widget.MaterialComponents.Button"/>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="#DDDDDD" android:layout_marginBottom="16dp"/>
+
+            <!-- CONTACTO MOTORISTA -->
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Contacto" android:textStyle="bold"
+                android:textSize="16sp" android:textColor="#FFB657" android:layout_marginBottom="8dp"/>
+
+            <LinearLayout android:id="@+id/btnWhatsapp"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:paddingVertical="12dp" android:paddingHorizontal="8dp"
+                android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackground">
+                <TextView android:id="@+id/txtWhatsapp"
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:text="Falar com Motorista/Monitor"
+                    android:textColor="@color/black" android:textSize="15sp" android:textStyle="bold"/>
+                <ImageButton android:id="@+id/ic_whatsapp"
+                    android:layout_width="40dp" android:layout_height="40dp"
+                    android:src="@drawable/ic_whatsapp"
+                    android:background="@drawable/rounded_whatsapp_button"
+                    app:tint="@android:color/white"
+                    android:padding="6dp" android:scaleType="fitCenter"
+                    android:contentDescription="WhatsApp"/>
+            </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigationView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        app:menu="@menu/bottom_nav_menu"
+        app:backgroundTint="@color/bottom_nav_background"
+        app:itemIconTint="@color/bottom_nav_active_item"
+        app:itemTextColor="@color/bottom_nav_inactive_item"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

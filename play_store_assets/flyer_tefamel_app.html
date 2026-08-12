@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Flyer – Tefamel Escolar App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 40px 20px; }
+
+    .flyer {
+      width: 210mm; min-height: 297mm;
+      background: #fff;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,.18);
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #0d1f3c 0%, #1a3a6e 100%);
+      padding: 32px 40px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .header-left { flex: 1; }
+    .badge-novo {
+      background: #e8670a; color: #fff;
+      font-family: 'Poppins', sans-serif; font-weight: 700; font-size: .72rem;
+      padding: .28rem .75rem; border-radius: 4px; letter-spacing: .06em;
+      text-transform: uppercase; margin-bottom: .7rem; display: inline-block;
+    }
+    .header-left h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.9rem; font-weight: 800; color: #fff; line-height: 1.15;
+      margin-bottom: .4rem;
+    }
+    .header-left .sub { color: rgba(255,255,255,.72); font-size: .92rem; line-height: 1.5; }
+    .logo-box {
+      background: #fff; border-radius: 14px; padding: 10px 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,.25); flex-shrink: 0;
+    }
+    .logo-box img { height: 52px; width: auto; display: block; }
+
+    /* STRIP */
+    .strip {
+      background: #e8670a;
+      padding: 12px 40px;
+      font-family: 'Poppins', sans-serif; font-size: .95rem; font-weight: 600; color: #fff;
+      text-align: center; letter-spacing: .01em;
+    }
+
+    /* HERO MSG */
+    .hero-msg {
+      background: #f8f9fb; border-left: 5px solid #e8670a;
+      margin: 28px 40px 0; padding: 18px 22px; border-radius: 0 10px 10px 0;
+    }
+    .hero-msg p { font-size: 1rem; color: #1f2937; line-height: 1.7; }
+    .hero-msg strong { color: #0d1f3c; }
+
+    /* BODY */
+    .body { padding: 24px 40px 28px; flex: 1; }
+
+    /* COMO FUNCIONA */
+    .sec-label {
+      font-family: 'Poppins', sans-serif; font-size: .75rem; font-weight: 700;
+      color: #e8670a; letter-spacing: .09em; text-transform: uppercase;
+      margin-bottom: 16px; margin-top: 24px; display: block;
+    }
+
+    .steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+    .step {
+      display: flex; align-items: flex-start; gap: 16px;
+      background: #fff; border: 1.5px solid #e8eaed; border-radius: 10px; padding: 16px;
+    }
+    .step-num {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: #0d1f3c; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Poppins', sans-serif; font-weight: 800; font-size: .95rem;
+    }
+    .step-body h4 { font-family: 'Poppins', sans-serif; font-size: .9rem; font-weight: 700; color: #0d1f3c; margin-bottom: .2rem; }
+    .step-body p { font-size: .84rem; color: #6b7280; line-height: 1.55; }
+
+    /* BENEFÍCIOS */
+    .beneficios { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+    .ben {
+      background: #f8f9fb; border-radius: 10px; padding: 16px;
+      border: 1.5px solid #e8eaed; display: flex; gap: 12px; align-items: flex-start;
+    }
+    .ben-icon {
+      font-size: 1.4rem; flex-shrink: 0; line-height: 1;
+      margin-top: 2px;
+    }
+    .ben h4 { font-family: 'Poppins', sans-serif; font-size: .86rem; font-weight: 700; color: #0d1f3c; margin-bottom: .2rem; }
+    .ben p { font-size: .8rem; color: #6b7280; line-height: 1.5; }
+
+    /* DOWNLOAD */
+    .download {
+      background: linear-gradient(135deg, #0d1f3c, #1a3a6e);
+      border-radius: 12px; padding: 22px 28px;
+      display: flex; align-items: center; gap: 22px;
+      margin-top: 24px;
+    }
+    .qr-box {
+      width: 88px; height: 88px; background: #fff; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; padding: 7px;
+    }
+    .qr-box svg { width: 74px; height: 74px; }
+    .dl-text h3 { font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: .3rem; }
+    .dl-text p { font-size: .84rem; color: rgba(255,255,255,.75); line-height: 1.55; }
+    .dl-text .destaque { color: #f58220; font-weight: 700; }
+    .dl-text .gratuito {
+      display: inline-block; margin-top: .5rem;
+      background: #e8670a; color: #fff;
+      font-family: 'Poppins', sans-serif; font-weight: 700; font-size: .78rem;
+      padding: .25rem .75rem; border-radius: 4px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #0d1f3c;
+      padding: 14px 40px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    footer .left { font-size: .78rem; color: rgba(255,255,255,.6); line-height: 1.6; }
+    footer .left strong { color: #fff; }
+    footer .right { font-size: .78rem; color: rgba(255,255,255,.5); text-align: right; line-height: 1.6; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .flyer { box-shadow: none; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="flyer">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <span class="badge-novo">&#127381; Novidade</span>
+      <h1>Saiba exatamente<br>onde está a van<br>do seu filho.</h1>
+      <p class="sub">O app oficial da Tefamel — no seu celular, em tempo real.</p>
+    </div>
+    <div class="logo-box">
+      <img src="https://static.wixstatic.com/media/2e24b5_6cdb50b23111477fb575173eb9fb8559~mv2.png/v1/fill/w_220,h_100,al_c,q_90,enc_auto/logo.png" alt="Tefamel" />
+    </div>
+  </div>
+
+  <!-- STRIP -->
+  <div class="strip">
+    📱 Gratuito · Disponível para Android · Instale agora mesmo
+  </div>
+
+  <!-- HERO MSG -->
+  <div class="hero-msg">
+    <p>Com o <strong>Tefamel Escolar</strong>, você acompanha a van do seu filho de onde estiver — sem precisar ligar para o motorista ou ficar esperando na rua sem saber quando ela chega.</p>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <span class="sec-label">Como funciona</span>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Baixe o app e faça o login</h4>
+          <p>Procure por <strong>Tefamel Escolar</strong> na Play Store, instale gratuitamente e entre com os dados que o motorista vai fornecer.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Veja a van no mapa em tempo real</h4>
+          <p>Abra o app a qualquer hora e veja exatamente onde a van está. O mapa atualiza automaticamente conforme ela se move.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Receba aviso quando a van estiver chegando</h4>
+          <p>Seu celular vibra e avisa automaticamente quando a van está se aproximando da sua rua — sem surpresas, sem correria.</p>
+        </div>
+      </div>
+    </div>
+
+    <span class="sec-label">O que você tem no app</span>
+    <div class="beneficios">
+      <div class="ben">
+        <div class="ben-icon">🗺️</div>
+        <div>
+          <h4>Mapa ao vivo</h4>
+          <p>Localização da van atualizada em tempo real, direto no mapa.</p>
+        </div>
+      </div>
+      <div class="ben">
+        <div class="ben-icon">🔔</div>
+        <div>
+          <h4>Alerta de chegada</h4>
+          <p>Notificação automática quando a van está perto de chegar.</p>
+        </div>
+      </div>
+      <div class="ben">
+        <div class="ben-icon">💳</div>
+        <div>
+          <h4>Boletos e financeiro</h4>
+          <p>Acesse contratos, boletos e declaração de IR pelo próprio app.</p>
+        </div>
+      </div>
+      <div class="ben">
+        <div class="ben-icon">💬</div>
+        <div>
+          <h4>Falar com o motorista</h4>
+          <p>Contato direto via WhatsApp com um toque na tela.</p>
+        </div>
+      </div>
+      <div class="ben">
+        <div class="ben-icon">👤</div>
+        <div>
+          <h4>Dados do aluno</h4>
+          <p>Informações do seu filho e contatos de emergência sempre à mão.</p>
+        </div>
+      </div>
+      <div class="ben">
+        <div class="ben-icon">🆓</div>
+        <div>
+          <h4>Gratuito para os pais</h4>
+          <p>O app é 100% gratuito. Sem mensalidade, sem anúncios.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOWNLOAD -->
+    <div class="download">
+      <div class="qr-box">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="#0d1f3c">
+          <rect x="10" y="10" width="35" height="35" rx="4" fill="none" stroke="#0d1f3c" stroke-width="6"/>
+          <rect x="20" y="20" width="15" height="15" rx="2"/>
+          <rect x="55" y="10" width="35" height="35" rx="4" fill="none" stroke="#0d1f3c" stroke-width="6"/>
+          <rect x="65" y="20" width="15" height="15" rx="2"/>
+          <rect x="10" y="55" width="35" height="35" rx="4" fill="none" stroke="#0d1f3c" stroke-width="6"/>
+          <rect x="20" y="65" width="15" height="15" rx="2"/>
+          <rect x="55" y="55" width="8" height="8" rx="1"/>
+          <rect x="68" y="55" width="8" height="8" rx="1"/>
+          <rect x="81" y="55" width="8" height="8" rx="1"/>
+          <rect x="55" y="68" width="8" height="8" rx="1"/>
+          <rect x="73" y="68" width="8" height="8" rx="1"/>
+          <rect x="55" y="81" width="8" height="8" rx="1"/>
+          <rect x="68" y="81" width="8" height="8" rx="1"/>
+          <rect x="81" y="81" width="8" height="8" rx="1"/>
+        </svg>
+      </div>
+      <div class="dl-text">
+        <h3>Baixe agora — é gratuito</h3>
+        <p>Abra a <span class="destaque">Play Store</span> no seu celular Android, procure por <span class="destaque">Tefamel Escolar</span> e instale. Ou peça ao motorista o link de instalação.</p>
+        <span class="gratuito">&#9654; Google Play · Grátis</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="left">
+      <strong>TEFAMEL Transporte Escolar & Turismo</strong><br>
+      📞 (48) 99966-4943 &nbsp;·&nbsp; (48) 3093-0042
+    </div>
+    <div class="right">
+      tefamel.ddns.net<br>
+      @tefameltur
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
